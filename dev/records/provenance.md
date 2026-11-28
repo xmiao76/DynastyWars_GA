@@ -1,0 +1,8 @@
+# Art provenance — 2026-11-27 (enhancement pass)
+- dev/art-sources/guanyu-master.png — Guan Yu master reference (gpt-image 1024px, side view, full body + guandao, ground line, plain backdrop). Ready-screen reference + rig color guide. Copied to public/assets + dist for Title/Ready display.
+- dev/art-sources/guanyu-keyart.png → public/assets/guanyu-keyart.png — Title/Ready key illustration (gpt-image 1024px, this session): red face, long beard, green robe with gold mountain-pattern trim, guandao with crescent blade, warm top-left fire light, dark backdrop. Optional art only: Title/Ready prefer keyart, fall back to master, run fully without either. Not sliced into atlases (rig keeps frame-accurate contact ticks).
+- dev/art-sources/guanyu-slash-pilot.mp4 — first motion pilot (grok-imagine-video 1.5, 3s 480p text-to-video, locked-camera slash). Decoded locally; beard/blade drift noted, not atlas-sliced.
+- dev/art-sources/guanyu-slash-v2.mp4 — second motion pilot (grok-imagine-video 1.5, 3s 480p text-to-video, this session, locked-camera in-place slash, plain dark background). Saved as pipeline evidence; contact-frame slicing still pending (no end-frame control in tool).
+- All in-game sprites: original procedural CanvasTexture rig in src/game/Art.ts, detail pass 2026-11-27 (no third-party pixels): shared ground origin, constant PPU, preserved weapon lengths, fire rim light, robe folds, armor rivets, beard strands, Wei glyphs, deck chains/hull, lane guides, prop highlights, hit flash + dust + warning effects.
+- Audio: 100% synthesized WebAudio (GameAudio), no licensed files.
+- Fonts: system CJK fonts, no webfont download.

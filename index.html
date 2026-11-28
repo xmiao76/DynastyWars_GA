@@ -1,13 +1,17 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>Dynasty Wars - Battle of Red Cliffs</title>
-  </head>
-  <body>
-    <div id="game"></div>
-    <script type="module" src="/src/game/main.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Red Cliffs Ablaze</title>
+<style>
+  html,body{margin:0;padding:0;background:#0a0e16;height:100%;overflow:hidden}
+  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 700px at 50% 20%, #1b2740 0%, #0a0e16 60%, #05070c 100%)}
+  canvas{box-shadow:0 0 60px rgba(255,110,30,.15), 0 0 0 1px #223;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>
