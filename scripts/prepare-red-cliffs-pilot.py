@@ -1,0 +1,73 @@
+"""Rebuild the local, nonshipping realism pilot atlas from reviewed media.
+
+python scripts/prepare-red-cliffs-pilot.py artifacts/red-cliffs/realism-pilot
+Requires Pillow, numpy and imageio-ffmpeg. The approved frame span ends before
+any part of the blade crosses the source border. Original source files stay
+outside the game tree; only derived runtime images and metadata go there.
+"""
+import argparse
+import hashlib
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+import imageio_ffmpeg
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+FRAMES = (20, 26, 29, 31, 33, 35, 36, 37)
+FILES = {
+    'guan-yu-jab-grok.mp4': '41f48d9d294e3ae40f88ee247db062fe837a29382f9324c65eb41b47fdbc3fba',
+    'soldier-master.jpg': 'eedadfd31f395b483d86696d331661d0d98de300fde5f69a841753cbd94c0290',
+    'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
+}
+
+
+def matte(image):
+    rgb = np.asarray(image.convert('RGB')).astype(np.float32)
+    red, green, blue = rgb.transpose(2, 0, 1)
+    signal = blue - np.maximum(red, green)
+    alpha = np.clip((69 - signal) / (69 - 23), 0, 1)
+    # All accepted materials are warm or neutral. Remove screen-blue excess
+    # even from opaque fringe pixels while preserving near-neutral metal.
+    rgb[:, :, 2] = blue - np.maximum(0, signal - 7)
+    return Image.fromarray(np.dstack((rgb, alpha * 255)).round().astype(np.uint8)).convert('RGBA')
+
+
+def pack(sources, output):
+    for name, sha in FILES.items():
+        if hashlib.sha256((sources / name).read_bytes()).hexdigest() != sha:
+            raise ValueError(f'Wrong immutable source: {name}')
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='pilot-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / 'guan-yu-jab-grok.mp4'),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        atlas = Image.new('RGBA', (4 * 628, 2 * 432))
+        for slot, frame in enumerate(FRAMES):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                keyed = matte(decoded)
+            bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
+            if not bounds or bounds[0] < 4 or bounds[2] > 670 or bounds[3] > 439:
+                raise ValueError(f'Frame {frame} has missing or border-clipped foreground: {bounds}')
+            # One registration/crop for the entire sequence, not a per-frame fit.
+            cell = keyed.crop((44, 8, 672, 440))
+            atlas.paste(cell, (slot % 4 * 628, slot // 4 * 432))
+        atlas.save(output / 'guan-yu-jab.webp', lossless=True, method=6)
+    with Image.open(sources / 'soldier-master.jpg') as original:
+        soldier = matte(original).crop((413, 4, 960, 824))
+        soldier.resize((274, 410), Image.Resampling.LANCZOS).save(output / 'soldier.webp', lossless=True, method=6)
+    with Image.open(sources / 'prow-master.jpg') as original:
+        original.convert('RGB').save(output / 'prow.webp', quality=88, method=6)
+    manifest = {'sourceFrames': list(FRAMES), 'cell': [628, 432], 'columns': 4, 'pivot': [266, 427],
+                'sourceFps': 24, 'scale': .337, 'sourceSha256': FILES['guan-yu-jab-grok.mp4']}
+    (output / 'guan-yu-jab.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('sources', type=Path)
+    parser.add_argument('--out', type=Path, default=ROOT / 'src/red-cliffs/realism')
+    args = parser.parse_args()
+    pack(args.sources, args.out)

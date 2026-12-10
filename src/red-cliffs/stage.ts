@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { figure, shadow } from './figure'
 import { HEIGHT, WIDTH } from './fleet'
+import { pilotDeck, pilotHero, pilotSoldier, REALISM_FILES } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, gradient, line, oval, path, random, scenery, TAU } from './scenery'
@@ -22,13 +23,23 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const r = random(303)
       this.embers = Array.from({ length: 73 }, () => ({ x: r()*WIDTH, y: r()*HEIGHT, d: r(), s: r() }))
     }
+    preload() {
+      for (const [name, url] of Object.entries(REALISM_FILES)) this.load.image(`realism:${name}`, url)
+    }
     create() {
+      if (Object.keys(REALISM_FILES).some(name => !this.textures.exists(`realism:${name}`))) return
       this.back.width=WIDTH*2; this.back.height=HEIGHT*2
       this.texture = this.textures.createCanvas('fleet-art', WIDTH*2, HEIGHT*2)!
       this.add.image(0,0,this.texture.key).setOrigin(0)
       this.draw(0); port.ready()
     }
-    override update(time: number, ms: number) { port.update(ms); this.draw(time) }
+    override update(time: number, ms: number) {
+      if (!this.texture) return
+      port.update(ms); this.draw(time)
+    }
+    private photo(name: keyof typeof REALISM_FILES) {
+      return this.textures.get(`realism:${name}`).getSourceImage() as CanvasImageSource
+    }
     draw(time: number) {
       const run = port.current()
       if (run !== this.last) { this.last = run; this.fx = []; this.tick = -1 }
@@ -37,7 +48,9 @@ export function launch(parent: HTMLElement, port: StagePort) {
       if (this.deck !== deck) {
         this.deck = deck
         const bg = this.back.getContext('2d')!
-        bg.setTransform(2,0,0,2,0,0); scenery(bg,deck)
+        bg.setTransform(2,0,0,2,0,0)
+        if (deck === 0) pilotDeck(bg,this.photo('deck'))
+        else scenery(bg,deck)
         this.fx = []
       }
       if (run && run.tick !== this.tick) {
@@ -58,9 +71,9 @@ export function launch(parent: HTMLElement, port: StagePort) {
       }
       c.globalAlpha=1
       if (!run) {
-        // Re-frame the master rig as large title key art.
-        c.save(); c.translate(-429,-258); c.scale(2.18,2.18)
-        const titleFigure = newWindowHero(); shadow(c,titleFigure); figure(c,titleFigure,age)
+        // Use the same registered guard frame on the title and on the deck.
+        c.save(); c.translate(-518,-324); c.scale(2.32,2.32)
+        const titleFigure = newWindowHero(); shadow(c,titleFigure); pilotHero(c,this.photo('atlas'),titleFigure)
         c.restore(); this.texture.refresh(); return
       }
       if (deck===3) {
@@ -99,7 +112,14 @@ export function launch(parent: HTMLElement, port: StagePort) {
       }
       const actors = [run.hero,...run.enemies].filter(f=>!f.entry&&f.dead<94).sort((a,b)=>a.y-b.y || a.id-b.id)
       for (const f of actors) shadow(c,f)
-      const items = [...actors.map(f=>({ y:f.y, paint:()=>figure(c,f,age,run.grip===f||run.grip!==undefined&&f===run.hero) })),
+      const items = [...actors.map(f=>({ y:f.y, paint:()=>{
+        const held = run.grip === f || (run.grip !== undefined && f === run.hero)
+        if (deck === 0) {
+          if (f.role === 'hero' && !held && pilotHero(c,this.photo('atlas'),f)) return
+          if (f.role === 'sword') { pilotSoldier(c,this.photo('soldier'),f,held); return }
+        }
+        figure(c,f,age,held)
+      } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
       for(const item of items) item.paint()
       for (const arrow of run.arrows) {

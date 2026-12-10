@@ -17,10 +17,18 @@ test.use({ video: 'on' })
 
 test('title → ready → Arcade, real keyboard contact, pause/focus reset, and restart', async ({page,baseURL}, info) => {
   const faults = observe(page,baseURL!)
+  const assets = new Set<string>()
+  page.on('response', response => {
+    // Phaser fetches image bytes through XHR before decoding a generated blob URL.
+    if (response.ok() && response.headers()['content-type']?.startsWith('image/webp')) assets.add(new URL(response.url()).pathname)
+  })
   await page.goto(info.project.name==='production'?'/?verify=1':'/')
   await expect(page.getByRole('heading', {name:/Red Cliffs Ablaze/i})).toBeVisible()
   if (info.project.name==='production') expect(await page.evaluate(()=>('__redCliffsVerify' in window))).toBe(false)
   await page.locator('canvas').waitFor()
+  for (const name of ['guan-yu-jab', 'soldier', 'prow']) {
+    expect([...assets].some(path => new RegExp(`/\\b${name}(?:-[^/]+)?\\.webp$`).test(path)), name).toBe(true)
+  }
   await page.evaluate(async()=>{await document.fonts.load('19px "Cliffs CJK"','赤壁烽火');await document.fonts.ready})
   await shot(page,'01-title')
   await page.keyboard.press('Enter')
@@ -29,10 +37,10 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
   await page.keyboard.press('Enter')
   await expect(page.locator('.hud-mid')).toContainText('Prow')
   await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow','150')
-  await expect(page.locator('.hud-right')).toContainText('0:01')
+  await expect(page.locator('#hud')).toHaveAttribute('data-phase','combat')
   await shot(page,'02-prow-idle')
   await page.keyboard.down('ArrowRight')
-  await page.waitForTimeout(75)
+  await page.waitForTimeout(280)
   await page.keyboard.up('ArrowRight')
   await page.keyboard.press('j')
   await expect(page.locator('.hud-right')).toContainText('Sword Soldier')
