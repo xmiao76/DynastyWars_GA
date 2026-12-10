@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · Realistic prow pilot
 
-The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk and jab and the Sword Soldier's neutral art are available throughout the route. Other characters and unconverted moves still use provisional art; this is not the full visual redo of issue #1.
+The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk and jab and distinct neutral art for all five enemy roles are available throughout the route. The enemy animations and remaining hero moves are still provisional; this is not the full visual redo of issue #1.
 
 ## Source media and decisions
 
@@ -36,6 +36,17 @@ Five additional 1248×832 stills were returned by the Grok subscription tool, on
 | `burning-deck-master.jpg` | Bright neighboring ship fires behind the rail, unobstructed foreground for live hazards. | `bfac87efb41f7cc76f0752518d6b63e489a862ba57adc8c03882f00a95775135` |
 | `foredeck-master.jpg` | Lacquered balustrade, wide blue sail and signal lanterns. | `c0ac74fb60c4945f2d07db0c7ce0a5bdd597dce823f017ae9a85c91d0521e9ea` |
 | `command-deck-master.jpg` | Raised command pavilion beyond the chain rail, crimson flag and a clear duel floor. | `919891b3482afa0c4fab2fb2685da02777296feef7322811860beb273144077a` |
+
+### Enemy reference silhouettes
+
+Two Grok subscription requests produced the remaining four enemy references, two fully separated figures per blue-screen sheet. The pack checks each crop for transparent edge clearance before writing it. The archer and Yu Jin on the original sheets face left, so those crops are flipped to the same canonical right-facing orientation as the other figures. The game mirrors the result as needed.
+
+| Source | Roles | SHA-256 |
+| --- | --- | --- |
+| `spear-archer-master.jpg` | Slate lamellar spearman and russet bowman with quiver. | `99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25` |
+| `brute-yu-jin-master.jpg` | Heavy infantry in broad iron shoulder plates and Yu Jin with crested helmet and crimson cloak. | `0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff` |
+
+Distinct neutral portraits now replace the stylized enemy bodies on every deck. They use grounded pose transforms for movement, knockdown, and windup; **not** separate production walk, strike, or bow-draw animations. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
 
 ## Reproduce the shipping files
 

@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · 赤壁烽火
 
-A new, standalone desktop keyboard beat ’em up for [issue #1](https://github.com/xmiao76/DynastyWars_GA/issues/1). The original Dynasty Wars app and its deployment and loop commands are unchanged. This is a playable development build, **not** the realistic-art release candidate described in the issue. The title and all six decks have realistic art. Guan Yu’s walk and jab use [frames extracted from Grok video](RED_CLIFFS_REALISM_PILOT.md); most other character actions are still provisional.
+A new, standalone desktop keyboard beat ’em up for [issue #1](https://github.com/xmiao76/DynastyWars_GA/issues/1). The original Dynasty Wars app and its deployment and loop commands are unchanged. This is a playable development build, **not** the realistic-art release candidate described in the issue. The title, all six decks, and all five enemy roles have realistic base art. Guan Yu’s walk and jab use [frames extracted from Grok video](RED_CLIFFS_REALISM_PILOT.md); most other character actions are still provisional.
 
 ## Run it locally
 
@@ -35,7 +35,7 @@ Build command: `npm ci && npm run red-cliffs:build` (or `npm run red-cliffs:buil
 | Capability | Result in this ticket |
 | --- | --- |
 | Lead/provider route | Desktop worker is `gpt-6.2-sol`; the requested Muse-Wonder lead was not the active route. |
-| Image generation | Grok subscription tool returned the Guan Yu master, six fleet backgrounds, and a Sword Soldier still. |
+| Image generation | Grok subscription tool returned the Guan Yu master, six fleet backgrounds, and source images for all five enemy roles. |
 | Image-to-video | Grok subscription returned three first-frame-reference clips; reviewed frames from two are used for Guan Yu's jab and walk. Muse reported its limit and returned no confirmed clip. |
 | Decode/extract and atlas | FFmpeg, Pillow and NumPy decode and key the selected frames, then pack them under a shared registration. See the [pilot provenance and reproduction notes](RED_CLIFFS_REALISM_PILOT.md). |
 | Render and capture | Canvas at 1920×1080 with 960×540 game coordinates. Playwright saves stills and keyboard play video. |
@@ -57,4 +57,4 @@ The automated route test supplies ordinary simulation inputs, with accelerated s
 
 **Visual evidence:** Compare the [fleet before](../artifacts/red-cliffs/fleet-before.png) and [fleet after](../artifacts/red-cliffs/fleet-after.png) sheets, captured with the same encounter setup. The [Prow pilot](../artifacts/red-cliffs/pilot-after.png) and [new title](../artifacts/red-cliffs/pilot-title.png) are recorded separately. These local evidence files are not part of the static build. No full-game art acceptance is claimed.
 
-Release work still owed: realistic art for the remaining enemy roles and Yu Jin, and replacement of provisional props and effects; grounded foot-placement polish, genuine recovery motion and additional combat coverage; art acceptance and grip/release review at normal speed; seamless camera travel (current transitions are between locked encounter screens); human playthroughs, audible listening check, rank and six-minute pacing calibration, and verification in modern desktop browsers beyond Chromium. See the latest evidence entry in the [progress log](../PROGRESS.md).
+Release work still owed: role-specific enemy and boss animation and replacement of provisional props and effects; grounded foot-placement polish, genuine recovery motion and additional combat coverage; art acceptance and grip/release review at normal speed; seamless camera travel (current transitions are between locked encounter screens); human playthroughs, audible listening check, rank and six-minute pacing calibration, and verification in modern desktop browsers beyond Chromium. See the latest evidence entry in the [progress log](../PROGRESS.md).

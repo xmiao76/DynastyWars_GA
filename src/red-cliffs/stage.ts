@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { figure, shadow } from './figure'
 import { HEIGHT, WIDTH } from './fleet'
-import { DECK_PLATES, paintDeck, pilotHero, pilotSoldier, REALISM_FILES } from './realism'
+import { DECK_PLATES, paintDeck, paintEnemy, pilotHero, REALISM_FILES } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, gradient, line, oval, path, random, TAU } from './scenery'
@@ -118,7 +118,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
         const held = run.grip === f || (run.grip !== undefined && f === run.hero)
         if (f.role === 'hero' && !held && pilotHero(c,this.photo('atlas'),this.photo('walk'),f)) return
-        if (f.role === 'sword') { pilotSoldier(c,this.photo('soldier'),f,held); return }
+        if (f.role !== 'hero') { paintEnemy(c,this.photo(f.role),f,f.role,held); return }
         figure(c,f,age,held)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)

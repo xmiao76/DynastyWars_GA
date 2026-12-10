@@ -34,6 +34,13 @@ DECKS = {
     'command-deck': '919891b3482afa0c4fab2fb2685da02777296feef7322811860beb273144077a',
 }
 
+CAST = {
+    'spear-archer-master.jpg': ('99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25', (
+        ('spearman', (30, 28, 600, 789), False), ('archer', (724, 37, 1090, 791), True))),
+    'brute-yu-jin-master.jpg': ('0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff', (
+        ('brute', (192, 44, 482, 803), False), ('yu-jin', (748, 15, 1055, 804), True))),
+}
+
 
 def matte(image):
     rgb = np.asarray(image.convert('RGB')).astype(np.float32)
@@ -67,6 +74,26 @@ def pack_walk(sources, output):
     (output / 'guan-yu-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
+def pack_cast(sources, output):
+    for name, (sha, entries) in CAST.items():
+        source = sources / name
+        if hashlib.sha256(source.read_bytes()).hexdigest() != sha:
+            raise ValueError(f'Wrong immutable source: {name}')
+        with Image.open(source) as original:
+            if original.size != (1248, 832):
+                raise ValueError(f'Unexpected cast sheet dimensions: {name}')
+            for key, crop, flip in entries:
+                sprite = matte(original.crop(crop))
+                w, h = sprite.size
+                bounds = sprite.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
+                if not bounds or not (bounds[0] >= 3 and bounds[1] >= 3 and bounds[2] <= w - 3 and bounds[3] <= h - 3):
+                    raise ValueError(f'Cast crop touches an edge or is empty: {key} {bounds}')
+                if flip:
+                    sprite = sprite.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                sprite.resize((round(w / 2), round(h / 2)), Image.Resampling.LANCZOS).save(
+                    output / f'{key}.webp', lossless=True, method=6)
+
+
 def pack(sources, output):
     for name, sha in FILES.items():
         if hashlib.sha256((sources / name).read_bytes()).hexdigest() != sha:
@@ -95,6 +122,7 @@ def pack(sources, output):
                 'sourceFps': 24, 'scale': .337, 'sourceSha256': FILES['guan-yu-jab-grok.mp4']}
     (output / 'guan-yu-jab.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     pack_walk(sources, output)
+    pack_cast(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'
         if hashlib.sha256(source.read_bytes()).hexdigest() != sha:

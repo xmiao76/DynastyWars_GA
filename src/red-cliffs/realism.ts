@@ -2,6 +2,10 @@ import atlasUrl from './realism/guan-yu-jab.webp?url'
 import walkUrl from './realism/guan-yu-walk.webp?url'
 import walkText from './realism/guan-yu-walk.json?raw'
 import soldierUrl from './realism/soldier.webp?url'
+import spearUrl from './realism/spearman.webp?url'
+import archerUrl from './realism/archer.webp?url'
+import bruteUrl from './realism/brute.webp?url'
+import bossUrl from './realism/yu-jin.webp?url'
 import deckUrl from './realism/prow.webp?url'
 import gangplankUrl from './realism/gangplank.webp?url'
 import archerDeckUrl from './realism/archer-deck.webp?url'
@@ -21,7 +25,15 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, soldier: soldierUrl }
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, sword: soldierUrl, spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl }
+// Registered source rectangles: x/y origin relative to the feet, then display size.
+const enemyRect = {
+  sword: [-35, -128, 86, 129],
+  spear: [-50, -134, 103, 137],
+  archer: [-33, -129, 65, 132],
+  brute: [-26, -154, 61, 157],
+  boss: [-31, -151, 62, 154],
+} as const
 type Atlas = { cell: [number, number]; pivot: [number, number]; columns: number; scale: number }
 const atlas = JSON.parse(atlasText) as Atlas
 const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
@@ -52,7 +64,8 @@ export function pilotHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSour
   return true
 }
 
-export function pilotSoldier(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter, held: boolean) {
+export function paintEnemy(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter, role: keyof typeof enemyRect, held: boolean) {
+  const [x, y, w, h] = enemyRect[role]
   const tip = f.action ? Math.min(1, f.action.t / MOVES[f.action.name].start) : 0
   const shift = f.action ? (tip < 1 ? -4 * tip : 7 * Math.exp(-(f.action.t - MOVES[f.action.name].start) / 8)) : 0
   const walk = f.moving ? Math.sin(f.motion * .17) : 0
@@ -60,7 +73,7 @@ export function pilotSoldier(c: CanvasRenderingContext2D, image: CanvasImageSour
   if (f.down || f.dead || f.thrown) { c.translate(0, -12); c.rotate(-Math.min(1.46, (f.dead || (f.down ? 40 : 13)) * .06)) }
   else c.transform(1, 0, -.01 * (shift + walk) + (held || f.stun ? .18 : 0), 1, 0, 0)
   c.globalAlpha = f.dead > 48 ? Math.max(0, (94 - f.dead) / 46) : 1
-  c.drawImage(image, -35 + shift, -128, 86, 129)
+  c.drawImage(image, x + shift, y, w, h)
   c.restore()
 }
 
