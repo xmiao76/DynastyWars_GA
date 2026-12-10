@@ -3,11 +3,25 @@ import walkUrl from './realism/guan-yu-walk.webp?url'
 import walkText from './realism/guan-yu-walk.json?raw'
 import soldierUrl from './realism/soldier.webp?url'
 import deckUrl from './realism/prow.webp?url'
+import gangplankUrl from './realism/gangplank.webp?url'
+import archerDeckUrl from './realism/archer-deck.webp?url'
+import burningDeckUrl from './realism/burning-deck.webp?url'
+import foredeckUrl from './realism/foredeck.webp?url'
+import commandDeckUrl from './realism/command-deck.webp?url'
+import { WIDTH, HEIGHT } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
 import { MOVES } from './run'
 import type { Fighter } from './run'
 
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, soldier: soldierUrl, deck: deckUrl }
+export const DECK_PLATES = [
+  { url: deckUrl, top: 32, rail: 580, bottom: 832, floor: 342 },
+  { url: gangplankUrl, top: 16, rail: 542, bottom: 788, floor: 368 },
+  { url: archerDeckUrl, top: 0, rail: 582, bottom: 832, floor: 338 },
+  { url: burningDeckUrl, top: 16, rail: 588, bottom: 832, floor: 344 },
+  { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
+  { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
+] as const
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, soldier: soldierUrl }
 type Atlas = { cell: [number, number]; pivot: [number, number]; columns: number; scale: number }
 const atlas = JSON.parse(atlasText) as Atlas
 const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
@@ -50,8 +64,9 @@ export function pilotSoldier(c: CanvasRenderingContext2D, image: CanvasImageSour
   c.restore()
 }
 
-export function pilotDeck(c: CanvasRenderingContext2D, image: CanvasImageSource) {
-  // Squeeze the sky, not the walkable timber strip. The feet of every legal lane remain on deck.
-  c.drawImage(image, 0, 32, 1248, 548, 0, 0, 960, 342)
-  c.drawImage(image, 0, 580, 1248, 252, 0, 342, 960, 198)
+export function paintDeck(c: CanvasRenderingContext2D, image: CanvasImageSource, plate: typeof DECK_PLATES[number]) {
+  // Register the photographed back rail to the authored walkable lane.
+  const { top, rail, bottom, floor } = plate
+  c.drawImage(image, 0, top, 1248, rail - top, 0, 0, WIDTH, floor)
+  c.drawImage(image, 0, rail, 1248, bottom - rail, 0, floor, WIDTH, HEIGHT - floor)
 }

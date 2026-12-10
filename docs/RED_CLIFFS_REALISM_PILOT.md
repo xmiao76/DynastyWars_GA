@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · Realistic prow pilot
 
-This is the first realistic scene, walk and attack, not the full visual redo of issue #1. The default title and Prow show the new assets. The later decks, other characters, and unconverted hero actions still use the provisional art.
+The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk and jab and the Sword Soldier's neutral art are available throughout the route. Other characters and unconverted moves still use provisional art; this is not the full visual redo of issue #1.
 
 ## Source media and decisions
 
@@ -25,6 +25,18 @@ Stills were requested as Grok Imagine Image 2.0 via the subscription tool; no in
 - **Reference-driven jab:** Four-second locked studio shot, match the input for identity/scale, shoulders and boots remain in place, move the polearm forward with both hands then settle into the same ready pose. Both ends visible, no targets, no camera or lighting change, blue screen for separation. The second brief explicitly added side padding and insisted on preserving both grips.
 - **Prow / soldier:** A low rail and dark timber lane, warm distant fleet fire and dark river; one common charcoal-and-oxblood armored infantryman, neutral side stance and unobstructed blue matte.
 
+### Fleet plates
+
+Five additional 1248×832 stills were returned by the Grok subscription tool, one per remaining deck. The locked encounter coordinates did not change: each plate's back edge is mapped to a screen row just behind the existing lane. Live arrows, flames and mast warnings are still drawn by the game.
+
+| Source | Art direction | SHA-256 |
+| --- | --- | --- |
+| `gangplank-master.jpg` | Cool moonlight, linked hulls, clear narrow bridge lane. | `c9a6257997006c1be5ae3048788090c4287259ded3bf64edfb50659f34d28b7c` |
+| `archer-deck-master.jpg` | Three hanging banners and bronze lanterns. | `735bd296343314a0dcbb7a8024c353dd9b0f9ede2373f3c1340bdad377c7a9bd` |
+| `burning-deck-master.jpg` | Bright neighboring ship fires behind the rail, unobstructed foreground for live hazards. | `bfac87efb41f7cc76f0752518d6b63e489a862ba57adc8c03882f00a95775135` |
+| `foredeck-master.jpg` | Lacquered balustrade, wide blue sail and signal lanterns. | `c0ac74fb60c4945f2d07db0c7ce0a5bdd597dce823f017ae9a85c91d0521e9ea` |
+| `command-deck-master.jpg` | Raised command pavilion beyond the chain rail, crimson flag and a clear duel floor. | `919891b3482afa0c4fab2fb2685da02777296feef7322811860beb273144077a` |
+
 ## Reproduce the shipping files
 
 ```sh
@@ -35,4 +47,4 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 
 ## Review
 
-The before capture is the production first hit at `f665337` under `artifacts/red-cliffs/realism-baseline/`; the comparable after capture is produced by the same real-keyboard browser check under `artifacts/red-cliffs/realism-final/`. The first after review found blue matte spill and tight title weapon clearance; the final atlas removes excess blue, and the title framing leaves more right-hand margin. Development and production elect the same realistic Prow; keyboard rules, timing, hitboxes, scores and enemy AI have not changed. Tests cover the actual damage window and cyclic walk order. The production Chromium walk test observed changing atlas cells with real keyboard input in both directions, then verified that release stopped atlas drawing; inspected stills are under `artifacts/red-cliffs/walk-after/`. The previous build’s captured approach is in `artifacts/red-cliffs/walk-before-sheet.png`. Both are application captures, not mockups. The left-facing still is close to the edge; complete weapon visibility at both deck bounds was not verified. Remaining art work includes other strikes and reactions, replacing the other five deck pictures, enemy and boss coverage, consistent cast lighting, and full normal-speed human visual acceptance.
+The before capture is the production first hit at `f665337` under `artifacts/red-cliffs/realism-baseline/`; the comparable after capture is produced by the same real-keyboard browser check under `artifacts/red-cliffs/realism-final/`. The first after review found blue matte spill and tight title weapon clearance; the final atlas removes excess blue, and the title framing leaves more right-hand margin. Development and production elect the same realistic Prow; keyboard rules, timing, hitboxes, scores and enemy AI have not changed. Tests cover the actual damage window and cyclic walk order. The production Chromium walk test observed changing atlas cells with real keyboard input in both directions, then verified that release stopped atlas drawing; inspected stills are under `artifacts/red-cliffs/walk-after/`. The previous build’s captured approach is in `artifacts/red-cliffs/walk-before-sheet.png`. Both are application captures, not mockups. The left-facing still is close to the edge; complete weapon visibility at both deck bounds was not verified. The six-deck scene comparison is in `artifacts/red-cliffs/fleet-before.png` and `artifacts/red-cliffs/fleet-after.png`, captured at 1280×800 before and after the scenery changes from the same test setup. The production keyboard smoke tests exercise the shipped boot and Prow; the development-only render check visits all six decks and captures the Burning Deck during its live mast warning. The deck plates are static; there is no layered parallax or seamless camera travel. Remaining art work includes other strikes and reactions, enemy and boss coverage, consistent cast lighting, and full normal-speed human visual acceptance.

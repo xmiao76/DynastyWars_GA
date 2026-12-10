@@ -26,6 +26,14 @@ FILES = {
     'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
 }
 
+DECKS = {
+    'gangplank': 'c9a6257997006c1be5ae3048788090c4287259ded3bf64edfb50659f34d28b7c',
+    'archer-deck': '735bd296343314a0dcbb7a8024c353dd9b0f9ede2373f3c1340bdad377c7a9bd',
+    'burning-deck': 'bfac87efb41f7cc76f0752518d6b63e489a862ba57adc8c03882f00a95775135',
+    'foredeck': 'c0ac74fb60c4945f2d07db0c7ce0a5bdd597dce823f017ae9a85c91d0521e9ea',
+    'command-deck': '919891b3482afa0c4fab2fb2685da02777296feef7322811860beb273144077a',
+}
+
 
 def matte(image):
     rgb = np.asarray(image.convert('RGB')).astype(np.float32)
@@ -87,6 +95,14 @@ def pack(sources, output):
                 'sourceFps': 24, 'scale': .337, 'sourceSha256': FILES['guan-yu-jab-grok.mp4']}
     (output / 'guan-yu-jab.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     pack_walk(sources, output)
+    for key, sha in DECKS.items():
+        source = sources / f'{key}-master.jpg'
+        if hashlib.sha256(source.read_bytes()).hexdigest() != sha:
+            raise ValueError(f'Wrong immutable source: {source.name}')
+        with Image.open(source) as original:
+            if original.size != (1248, 832):
+                raise ValueError(f'Unexpected dimensions for {source.name}')
+            original.convert('RGB').save(output / f'{key}.webp', quality=88, method=6)
 
 
 if __name__ == '__main__':

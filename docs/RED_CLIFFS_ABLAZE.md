@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · 赤壁烽火
 
-A new, standalone desktop keyboard beat ’em up for [issue #1](https://github.com/xmiao76/DynastyWars_GA/issues/1). The original Dynasty Wars app and its deployment and loop commands are unchanged. This is a playable development build, **not** the realistic-art release candidate described in the issue. The title and opening encounter now have a [realistic asset and video-derived attack pilot](RED_CLIFFS_REALISM_PILOT.md); the rest of the art is provisional.
+A new, standalone desktop keyboard beat ’em up for [issue #1](https://github.com/xmiao76/DynastyWars_GA/issues/1). The original Dynasty Wars app and its deployment and loop commands are unchanged. This is a playable development build, **not** the realistic-art release candidate described in the issue. The title and all six decks have realistic art. Guan Yu’s walk and jab use [frames extracted from Grok video](RED_CLIFFS_REALISM_PILOT.md); most other character actions are still provisional.
 
 ## Run it locally
 
@@ -35,8 +35,8 @@ Build command: `npm ci && npm run red-cliffs:build` (or `npm run red-cliffs:buil
 | Capability | Result in this ticket |
 | --- | --- |
 | Lead/provider route | Desktop worker is `gpt-6.2-sol`; the requested Muse-Wonder lead was not the active route. |
-| Image generation | Grok subscription tool returned the Guan Yu master, Prow and infantry stills. |
-| Image-to-video | Grok subscription returned three first-frame-reference clips; reviewed frames from two are used for the Prow jab and walk. Muse reported its limit and returned no confirmed clip. |
+| Image generation | Grok subscription tool returned the Guan Yu master, six fleet backgrounds, and a Sword Soldier still. |
+| Image-to-video | Grok subscription returned three first-frame-reference clips; reviewed frames from two are used for Guan Yu's jab and walk. Muse reported its limit and returned no confirmed clip. |
 | Decode/extract and atlas | FFmpeg, Pillow and NumPy decode and key the selected frames, then pack them under a shared registration. See the [pilot provenance and reproduction notes](RED_CLIFFS_REALISM_PILOT.md). |
 | Render and capture | Canvas at 1920×1080 with 960×540 game coordinates. Playwright saves stills and keyboard play video. |
 
@@ -53,8 +53,8 @@ npx vitest run test/red-cliffs
 npm run red-cliffs:browser   # Playwright owns 5177 (dev) and 4321 (preview)
 ```
 
-The automated route test supplies ordinary simulation inputs, with accelerated stepping only in an explicitly enabled development browser. It is not a human playthrough. The browser smoke checks use real keyboard input from title to first contact and check pause, focus reset, restart and mute persistence against the static build. Standalone pilot verification: 17 focused unit cases and 7 browser cases passed, with 1 deliberate skip (development driver is not shipped). Browser checks also confirm playback of the actual walk atlas in both directions. The previous playable baseline also passed the original game's separate `vision` and `prodbuild` suites (5/5 and 18/18). Its broad unit run still reports missing legacy art fixtures and CRLF-sensitive byte comparisons; see the [progress log](../PROGRESS.md#entries).
+The automated route test supplies ordinary simulation inputs, with accelerated stepping only in an explicitly enabled development browser. It is not a human playthrough. The browser smoke checks use real keyboard input from title to first contact and check pause, focus reset, restart and mute persistence against the static build. Standalone verification: 17 focused unit cases and 8 browser cases passed, with 2 deliberate skips for development-only checks that do not ship. Browser checks confirm playback of the actual walk atlas in both directions and capture each of the six deck plates. The previous playable baseline also passed the original game's separate `vision` and `prodbuild` suites (5/5 and 18/18). Its broad unit run still reports missing legacy art fixtures and CRLF-sensitive byte comparisons; see the [progress log](../PROGRESS.md#entries).
 
-**Visual evidence:** Compare the [stylized Prow baseline](../artifacts/red-cliffs/pilot-before.png) to the [realistic Prow pilot](../artifacts/red-cliffs/pilot-after.png) and the [new title](../artifacts/red-cliffs/pilot-title.png). These local evidence files are not part of the static build. The smoke commands regenerate the underlying after captures. No full-game art acceptance is claimed.
+**Visual evidence:** Compare the [fleet before](../artifacts/red-cliffs/fleet-before.png) and [fleet after](../artifacts/red-cliffs/fleet-after.png) sheets, captured with the same encounter setup. The [Prow pilot](../artifacts/red-cliffs/pilot-after.png) and [new title](../artifacts/red-cliffs/pilot-title.png) are recorded separately. These local evidence files are not part of the static build. No full-game art acceptance is claimed.
 
-Release work still owed: realistic character and scenery art beyond the pilot; grounded foot-placement polish, genuine recovery motion and additional combat coverage; art acceptance and grip/release review at normal speed; seamless camera travel (current transitions are between locked encounter screens); human playthroughs, audible listening check, rank and six-minute pacing calibration, and verification in modern desktop browsers beyond Chromium. See the latest evidence entry in the [progress log](../PROGRESS.md).
+Release work still owed: realistic art for the remaining enemy roles and Yu Jin, and replacement of provisional props and effects; grounded foot-placement polish, genuine recovery motion and additional combat coverage; art acceptance and grip/release review at normal speed; seamless camera travel (current transitions are between locked encounter screens); human playthroughs, audible listening check, rank and six-minute pacing calibration, and verification in modern desktop browsers beyond Chromium. See the latest evidence entry in the [progress log](../PROGRESS.md).

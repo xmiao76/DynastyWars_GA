@@ -1,10 +1,10 @@
 import Phaser from 'phaser'
 import { figure, shadow } from './figure'
 import { HEIGHT, WIDTH } from './fleet'
-import { pilotDeck, pilotHero, pilotSoldier, REALISM_FILES } from './realism'
+import { DECK_PLATES, paintDeck, pilotHero, pilotSoldier, REALISM_FILES } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
-import { flame, gradient, line, oval, path, random, scenery, TAU } from './scenery'
+import { flame, gradient, line, oval, path, random, TAU } from './scenery'
 
 export type StagePort = { current: () => Run | undefined; update: (ms: number) => void; ready: () => void }
 type Particle = { x: number; y: number; d: number; s: number }
@@ -25,9 +25,11 @@ export function launch(parent: HTMLElement, port: StagePort) {
     }
     preload() {
       for (const [name, url] of Object.entries(REALISM_FILES)) this.load.image(`realism:${name}`, url)
+      DECK_PLATES.forEach(({url}, index) => this.load.image(`deck:${index}`, url))
     }
     create() {
-      if (Object.keys(REALISM_FILES).some(name => !this.textures.exists(`realism:${name}`))) return
+      if (Object.keys(REALISM_FILES).some(name => !this.textures.exists(`realism:${name}`)) ||
+          DECK_PLATES.some((_, index) => !this.textures.exists(`deck:${index}`))) return
       this.back.width=WIDTH*2; this.back.height=HEIGHT*2
       this.texture = this.textures.createCanvas('fleet-art', WIDTH*2, HEIGHT*2)!
       this.add.image(0,0,this.texture.key).setOrigin(0)
@@ -49,8 +51,9 @@ export function launch(parent: HTMLElement, port: StagePort) {
         this.deck = deck
         const bg = this.back.getContext('2d')!
         bg.setTransform(2,0,0,2,0,0)
-        if (deck === 0) pilotDeck(bg,this.photo('deck'))
-        else scenery(bg,deck)
+        const plate = DECK_PLATES[deck]
+        if (!plate) throw new RangeError(`Unknown deck plate: ${deck}`)
+        paintDeck(bg,this.textures.get(`deck:${deck}`).getSourceImage() as CanvasImageSource,plate)
         this.fx = []
       }
       if (run && run.tick !== this.tick) {
@@ -114,10 +117,8 @@ export function launch(parent: HTMLElement, port: StagePort) {
       for (const f of actors) shadow(c,f)
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
         const held = run.grip === f || (run.grip !== undefined && f === run.hero)
-        if (deck === 0) {
-          if (f.role === 'hero' && !held && pilotHero(c,this.photo('atlas'),this.photo('walk'),f)) return
-          if (f.role === 'sword') { pilotSoldier(c,this.photo('soldier'),f,held); return }
-        }
+        if (f.role === 'hero' && !held && pilotHero(c,this.photo('atlas'),this.photo('walk'),f)) return
+        if (f.role === 'sword') { pilotSoldier(c,this.photo('soldier'),f,held); return }
         figure(c,f,age,held)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
