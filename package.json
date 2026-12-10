@@ -9,6 +9,11 @@
   },
   "scripts": {
     "dev": "vite",
+    "red-cliffs:dev": "vite --config vite.red-cliffs.config.ts",
+    "red-cliffs:build": "vite build --config vite.red-cliffs.config.ts",
+    "red-cliffs:preview": "vite preview --config vite.red-cliffs.config.ts",
+    "red-cliffs:browser": "playwright test --config playwright.red-cliffs.config.ts",
+    "red-cliffs:prod": "playwright test --config playwright.red-cliffs.config.ts --project=production",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",

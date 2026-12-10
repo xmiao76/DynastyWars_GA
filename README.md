@@ -2,6 +2,10 @@
 
 > **▶ Play the demo: https://dynasty-wars-ga.pages.dev/**
 
+## Red Cliffs Ablaze · 赤壁烽火
+
+[Issue #1’s standalone keyboard game](docs/RED_CLIFFS_ABLAZE.md) lives alongside the original Dynasty Wars app. Use `npm ci` and `npm run red-cliffs:dev` to play the provisional build, or `npm run red-cliffs:build` for the static output. The original demo link above continues to point at the original game.
+
 ## An experiment in Loop Engineering
 
 This repository is first of all an **experimental project built to test a
