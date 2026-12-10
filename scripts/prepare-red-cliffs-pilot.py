@@ -14,7 +14,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAMES = (20, 26, 29, 31, 33, 35, 36, 37)
@@ -94,6 +94,34 @@ def pack_cast(sources, output):
                     output / f'{key}.webp', lossless=True, method=6)
 
 
+def pack_sword_rig(original, output):
+    # Keep the master costume, boots and a single continuous hand/prop layer.
+    # Coordinates are in the original blue-screen still, before the runtime resize.
+    source = matte(original)
+    mask = Image.new('L', source.size)
+    ImageDraw.Draw(mask).polygon([(658, 243), (683, 252), (707, 293), (716, 313),
+                                 (729, 323), (755, 335), (777, 337), (952, 275),
+                                 (956, 306), (800, 390), (729, 416), (710, 404),
+                                 (697, 371), (683, 346), (670, 314), (650, 282)], fill=255)
+    alpha = np.asarray(source.getchannel('A')).astype(np.uint16)
+    selection = np.asarray(mask.filter(ImageFilter.GaussianBlur(1.6))).astype(np.uint16)
+    arm = source.copy()
+    arm.putalpha(Image.fromarray((alpha * selection // 255).astype(np.uint8)))
+    body = source.copy()
+    body.putalpha(Image.fromarray((alpha * (255 - selection) // 255).astype(np.uint8)))
+    # Fixed origin and scale for all presentations; feet are not transformed.
+    w, h = 348, 430
+    crop = (392, -8, 392 + w * 2, -8 + h * 2)
+    angles = (0, 16, 29, 15, -13, -22, -10, 0)
+    out = Image.new('RGBA', (w * 4, h * 2))
+    for i, angle in enumerate(angles):
+        pose = body.copy()
+        pose.alpha_composite(arm.rotate(angle, resample=Image.Resampling.BICUBIC, center=(667, 261)))
+        cell = pose.crop(crop).resize((w, h), Image.Resampling.LANCZOS)
+        out.paste(cell, (i % 4 * w, i // 4 * h))
+    out.save(output / 'soldier-sweep.webp', lossless=True, method=6)
+
+
 def pack(sources, output):
     for name, sha in FILES.items():
         if hashlib.sha256((sources / name).read_bytes()).hexdigest() != sha:
@@ -116,6 +144,7 @@ def pack(sources, output):
     with Image.open(sources / 'soldier-master.jpg') as original:
         soldier = matte(original).crop((413, 4, 960, 824))
         soldier.resize((274, 410), Image.Resampling.LANCZOS).save(output / 'soldier.webp', lossless=True, method=6)
+        pack_sword_rig(original, output)
     with Image.open(sources / 'prow-master.jpg') as original:
         original.convert('RGB').save(output / 'prow.webp', quality=88, method=6)
     manifest = {'sourceFrames': list(FRAMES), 'cell': [628, 432], 'columns': 4, 'pivot': [266, 427],

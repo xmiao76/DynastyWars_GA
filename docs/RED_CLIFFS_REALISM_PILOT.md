@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · Realistic prow pilot
 
-The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk and jab and distinct neutral art for all five enemy roles are available throughout the route. The enemy animations and remaining hero moves are still provisional; this is not the full visual redo of issue #1.
+The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk and jab and distinct neutral art for all five enemy roles are available throughout the route. The Sword Soldier has a textured sweep fallback, and Guan Yu keeps his realistic guard sprite during light hit-stun. Other enemy animations and remaining hero moves are still provisional; this is not the full visual redo of issue #1.
 
 ## Source media and decisions
 
@@ -46,7 +46,18 @@ Two Grok subscription requests produced the remaining four enemy references, two
 | `spear-archer-master.jpg` | Slate lamellar spearman and russet bowman with quiver. | `99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25` |
 | `brute-yu-jin-master.jpg` | Heavy infantry in broad iron shoulder plates and Yu Jin with crested helmet and crimson cloak. | `0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff` |
 
-Distinct neutral portraits now replace the stylized enemy bodies on every deck. They use grounded pose transforms for movement, knockdown, and windup; **not** separate production walk, strike, or bow-draw animations. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
+Distinct neutral portraits replace the stylized enemy bodies on every deck. Except for the Sword Soldier sweep below, enemy motion uses grounded pose transforms, not separate production walk, strike, or bow-draw animations. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
+
+### Sword Soldier sweep
+
+Two reference-driven Grok clips were downloaded and fully decoded at 97 frames each. Both were rejected: the first changed blade length and generated overlapping blades near the sweep; the second introduced a second blade. The input was `grok-soldier-reference.webp` (`6f8779dc70f1ce4f8348de93841c5783e6d721a19a894d542dcf4750f262d5cb`), derived from the immutable Sword Soldier still. The first brief requested a compact sweep with a fixed grip and matching start/end guard. The second explicitly kept the free hand down and requested a small single-blade arc without trails.
+
+| Rejected source | SHA-256 |
+| --- | --- |
+| `soldier-sweep-grok-1.mp4` | `3efccd4c64ce4ecb85809054e10bb4c56bc26c0c5f7f8e67363706a983d381bf` |
+| `soldier-sweep-grok-2.mp4` | `18b87690248b6c46c56fbc0058b16b906564d5c1eabd50ac21b5969487862ee9` |
+
+The replacement uses a masked shoulder/arm/prop layer from the original still, rotated around one registered shoulder into eight textured poses. The blade remains one piece, and the feet and identity do not move. The first active tick selects the contact pose; later ticks move into follow-through and recovery. The original simulation is unchanged. This is a limited textured fallback, **not** recovered video motion.
 
 ## Reproduce the shipping files
 
@@ -55,6 +66,18 @@ python scripts/prepare-red-cliffs-pilot.py artifacts/red-cliffs/realism-pilot
 ```
 
 The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, blue-difference alpha matte, edge despill and one common crop and origin. It admits source frames 20, 26, 29, 31, 33, 35, 36 and 37 (one-based, decoded presentation order). Frame 38 touches the right source edge and is not in the atlas. Startup is a selection of video frames, the first active simulation tick displays the maximum **uncut** extension, and recovery reverses the same span; this is not a claim that the model returned to guard. The portrait and opening neutral pose use the same registered jab atlas frame. The walk is a separate 16-key atlas using decoded source frames 25–55 on alternate frames, in chronological order. Frame 57, excluded from the loop, matches frame 25 much more closely than frame 27 does: at the shared origin, normalized soft-mask difference is 4.7% versus 17.9% for the next selected key. The loop has a 36-simulation-tick period; it advances with the existing movement counter and maintains one scale and pivot rather than individually fitting poses. The left-facing walk mirrors the same atlas. Foot sliding was not metrically accepted at production player speed; infantry locomotion remains a transformed still. The processed WebPs are all that the game ships.
+
+## Motion status
+
+| Character / move | Current integration |
+| --- | --- |
+| Guan Yu guard | Registered video pose, also used on title. No separate idle loop. |
+| Guan Yu walk | Sixteen extracted poses in a cycle. Foot-placement polish remains open. |
+| Guan Yu jab | Extracted startup and contact, with reversed recovery. |
+| Guan Yu light recoil | Guard pose with a timed lean. This maintains costume and silhouette, but is not a new reaction clip. |
+| Guan Yu combo follow-ups, dash, jump attacks, grab/pummel/throw, Dragon Cleave, knockdown and get-up | Provisional; full realistic action coverage is still owed. |
+| Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
+| Sword Soldier locomotion and reactions; Spearman, Archer, Brute and Yu Jin locomotion, attacks and reactions | Neutral cutouts with pose transforms. Their dedicated animations are still owed. |
 
 ## Review
 

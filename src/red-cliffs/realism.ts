@@ -2,6 +2,7 @@ import atlasUrl from './realism/guan-yu-jab.webp?url'
 import walkUrl from './realism/guan-yu-walk.webp?url'
 import walkText from './realism/guan-yu-walk.json?raw'
 import soldierUrl from './realism/soldier.webp?url'
+import swordSweepUrl from './realism/soldier-sweep.webp?url'
 import spearUrl from './realism/spearman.webp?url'
 import archerUrl from './realism/archer.webp?url'
 import bruteUrl from './realism/brute.webp?url'
@@ -25,7 +26,8 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, sword: soldierUrl, spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl }
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
+  spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl }
 // Registered source rectangles: x/y origin relative to the feet, then display size.
 const enemyRect = {
   sword: [-35, -128, 86, 129],
@@ -52,14 +54,31 @@ export function jabFrame(tick: number) {
 }
 
 export function pilotHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSource, walkImage: CanvasImageSource, f: Fighter) {
-  if (f.action && f.action.name !== 'jab' || f.down || f.dead || f.stun || f.z || f.dash) return false
-  const walking = f.moving && !f.action
+  if (f.action && f.action.name !== 'jab' || f.down || f.dead || f.z || f.dash) return false
+  const walking = f.moving && !f.action && !f.stun
   const pack = walking ? walk : atlas
   const frame = f.action ? jabFrame(f.action.t) : walking ? walkFrame(f.motion) : 0
   const [w, h] = pack.cell
   const [px, py] = pack.pivot
   c.save(); c.translate(f.x, f.y); c.scale(f.face * pack.scale, pack.scale)
+  if (f.stun) c.transform(1, 0, .095 * Math.min(1, f.stun / 12), 1, 0, 0)
   c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
+  c.restore()
+  return true
+}
+
+export function swordSweepFrame(tick: number) {
+  const { start, active, end } = MOVES.sword
+  if (tick < start) return tick < start * .4 ? 0 : tick < start * .7 ? 1 : tick < start - 3 ? 2 : 3
+  if (tick < start + active) return tick === start ? 4 : 5
+  return tick < start + active + end * .5 ? 6 : 7
+}
+
+export function paintSwordSweep(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (f.role !== 'sword' || f.action?.name !== 'sword' || f.down || f.dead || f.thrown) return false
+  const frame = swordSweepFrame(f.action.t)
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face, 1)
+  c.drawImage(image, frame % 4 * 348, Math.floor(frame / 4) * 430, 348, 430, -38.3, -129.9, 109.2, 135.3)
   c.restore()
   return true
 }
