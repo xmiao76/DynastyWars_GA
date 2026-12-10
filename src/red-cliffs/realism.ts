@@ -1,6 +1,7 @@
 import atlasUrl from './realism/guan-yu-jab.webp?url'
 import walkUrl from './realism/guan-yu-walk.webp?url'
 import walkText from './realism/guan-yu-walk.json?raw'
+import reachUrl from './realism/guan-yu-reach.webp?url'
 import soldierUrl from './realism/soldier.webp?url'
 import swordSweepUrl from './realism/soldier-sweep.webp?url'
 import spearUrl from './realism/spearman.webp?url'
@@ -26,7 +27,7 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
   spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl }
 // Registered source rectangles: x/y origin relative to the feet, then display size.
 const enemyRect = {
@@ -54,15 +55,32 @@ export function jabFrame(tick: number) {
 }
 
 export function pilotHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSource, walkImage: CanvasImageSource, f: Fighter) {
-  if (f.action && f.action.name !== 'jab' || f.down || f.dead || f.z || f.dash) return false
+  if ((f.action && f.action.name !== 'jab' && !f.action.release) || f.down || f.dead || f.z || f.dash) return false
   const walking = f.moving && !f.action && !f.stun
   const pack = walking ? walk : atlas
-  const frame = f.action ? jabFrame(f.action.t) : walking ? walkFrame(f.motion) : 0
+  const frame = f.action?.name === 'jab' ? jabFrame(f.action.t) : walking ? walkFrame(f.motion) : 0
   const [w, h] = pack.cell
   const [px, py] = pack.pivot
   c.save(); c.translate(f.x, f.y); c.scale(f.face * pack.scale, pack.scale)
   if (f.stun) c.transform(1, 0, .095 * Math.min(1, f.stun / 12), 1, 0, 0)
   c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
+  c.restore()
+  return true
+}
+
+// Source hand/foot registration: palm (231, 104), stance origin (155, 400).
+const reachScale = .366
+const reachHandY = (104 - 400) * reachScale
+export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSource, hero: Fighter, victim?: Fighter) {
+  const release = hero.action?.release ? hero.action.t - MOVES.heavy.start - MOVES.heavy.active : undefined
+  if ((!victim && (release === undefined || release >= 13)) || hero.dead || hero.down) return false
+  // Register the palm to the held fighter's upper collar without moving
+  // either ground anchor or gameplay position.
+  const target = victim ? (victim.x - hero.x) * hero.face + 6 : 34 + (release ?? 0) * .28
+  const lean = Math.max(-.10, Math.min(.10, (target - (231 - 155) * reachScale) / reachHandY))
+  c.save(); c.translate(hero.x, hero.y - hero.z); c.scale(hero.face, 1)
+  c.transform(1, 0, lean, 1, 0, 0)
+  c.drawImage(image, -155 * reachScale, -400 * reachScale, 410 * reachScale, 408 * reachScale)
   c.restore()
   return true
 }

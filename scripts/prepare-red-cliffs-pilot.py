@@ -23,6 +23,7 @@ FILES = {
     'guan-yu-walk-grok-1.mp4': '8db5d4c3ba97d7a2cc90a3e0e60e421d11f1355f7533af70405edfed195b3fbc',
     'guan-yu-jab-grok.mp4': '41f48d9d294e3ae40f88ee247db062fe837a29382f9324c65eb41b47fdbc3fba',
     'soldier-master.jpg': 'eedadfd31f395b483d86696d331661d0d98de300fde5f69a841753cbd94c0290',
+    'guan-yu-reach-master.jpg': '543dfbbc49e090cbe42b116835657d417eeaf12af6fad2a474c0297998627dd6',
     'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
 }
 
@@ -145,6 +146,9 @@ def pack(sources, output):
         soldier = matte(original).crop((413, 4, 960, 824))
         soldier.resize((274, 410), Image.Resampling.LANCZOS).save(output / 'soldier.webp', lossless=True, method=6)
         pack_sword_rig(original, output)
+    with Image.open(sources / 'guan-yu-reach-master.jpg') as original:
+        reach = matte(original).crop((250, 8, 1070, 824))
+        reach.resize((410, 408), Image.Resampling.LANCZOS).save(output / 'guan-yu-reach.webp', lossless=True, method=6)
     with Image.open(sources / 'prow-master.jpg') as original:
         original.convert('RGB').save(output / 'prow.webp', quality=88, method=6)
     manifest = {'sourceFrames': list(FRAMES), 'cell': [628, 432], 'columns': 4, 'pivot': [266, 427],

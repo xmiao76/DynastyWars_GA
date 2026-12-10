@@ -25,7 +25,7 @@ const DEFAULT: Input = { x: 0, y: 0 }
 const clamp = (n: number, low: number, hi: number) => Math.max(low, Math.min(hi,n))
 const clone = (stats: Stats): Stats => ({ ...stats, medals: { ...stats.medals } })
 export type Event = { kind: 'hit' | 'heavy' | 'windup' | 'heal' | 'hazard' | 'resist' | 'medal' | 'clear' | 'phase' | 'victory'; x: number; y: number; text?: string }
-export type Action = { name: AttackName; t: number; lane: number; x: number; hits: Set<number>; second: boolean; paid: boolean }
+export type Action = { name: AttackName; t: number; lane: number; x: number; hits: Set<number>; second: boolean; paid: boolean; release?: true }
 export type Fighter = {
   id: number; role: Role | 'hero'; x: number; y: number; z: number; vz: number; vx: number; face: number;
   hp: number; maxHp: number; down: number; inv: number; stun: number; entry: number; dead: number; cd: number;
@@ -259,7 +259,10 @@ export class Run {
         h.face = Math.sign(press.x) || h.face
         this.hit(victim,24,h.face,0,6,true,true)
         victim.thrown = { hits: new Set(), dir: h.face }; victim.z = 18; victim.vz = 5.7; victim.vx = h.face * 12
-        this.grip = undefined; this.begin(h,'heavy').t = MOVES.heavy.start + MOVES.heavy.active
+        this.grip = undefined
+        const recovery = this.begin(h,'heavy')
+        recovery.t = MOVES.heavy.start + MOVES.heavy.active
+        recovery.release = true
       } else {
         this.hit(victim,13,h.face,0,4,false,true)
         if (++this.pummels === 3 || !victim.hp) { this.grip = undefined; victim.down = 31 }

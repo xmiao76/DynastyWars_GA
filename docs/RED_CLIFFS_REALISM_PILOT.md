@@ -59,6 +59,10 @@ Two reference-driven Grok clips were downloaded and fully decoded at 97 frames e
 
 The replacement uses a masked shoulder/arm/prop layer from the original still, rotated around one registered shoulder into eight textured poses. The blade remains one piece, and the feet and identity do not move. The first active tick selects the contact pose; later ticks move into follow-through and recovery. The original simulation is unchanged. This is a limited textured fallback, **not** recovered video motion.
 
+### Guan Yu grapple
+
+Grok edited the immutable Guan Yu reference into a one-handed reach still (`guan-yu-reach-master.jpg`, SHA-256 `543dfbbc49e090cbe42b116835657d417eeaf12af6fad2a474c0297998627dd6`). The prompt preserved his costume, scale, light, blue screen and full prop. The shipping crop registers the hand and stance origin; the renderer aligns the hand to the held body's collar, mirrors both facings, and uses a short release pose before returning to the video-derived guard. The original throw still sets the victim's lift and velocity on the release tick; the only extra action field selects art. These are staged still poses, not authored paired skeletal motion. There is no separate pummel movement, and the victim's airborne reaction still uses its neutral sprite. In the development browser, the verification bridge places the soldier on either side, then normal movement enters the hold. The check verifies the existing throw's initial lift and velocity and the real painted release and return-to-guard sprites. See the [matching before/after captures](../artifacts/red-cliffs/grapple-comparison.png).
+
 ## Reproduce the shipping files
 
 ```sh
@@ -75,7 +79,8 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Guan Yu walk | Sixteen extracted poses in a cycle. Foot-placement polish remains open. |
 | Guan Yu jab | Extracted startup and contact, with reversed recovery. |
 | Guan Yu light recoil | Guard pose with a timed lean. This maintains costume and silhouette, but is not a new reaction clip. |
-| Guan Yu combo follow-ups, dash, jump attacks, grab/pummel/throw, Dragon Cleave, knockdown and get-up | Provisional; full realistic action coverage is still owed. |
+| Guan Yu grapple and throw release | Registered reach still, aligned to the held Soldier in both facings. The victim uses a transformed cutout. No dedicated pummel, release, or landing clip. |
+| Guan Yu combo follow-ups, dash, jump attacks, Dragon Cleave, knockdown and get-up | Provisional; full realistic action coverage is still owed. |
 | Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
 | Sword Soldier locomotion and reactions; Spearman, Archer, Brute and Yu Jin locomotion, attacks and reactions | Neutral cutouts with pose transforms. Their dedicated animations are still owed. |
 
