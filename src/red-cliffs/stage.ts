@@ -73,7 +73,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       if (!run) {
         // Use the same registered guard frame on the title and on the deck.
         c.save(); c.translate(-518,-324); c.scale(2.32,2.32)
-        const titleFigure = newWindowHero(); shadow(c,titleFigure); pilotHero(c,this.photo('atlas'),titleFigure)
+        const titleFigure = newWindowHero(); shadow(c,titleFigure); pilotHero(c,this.photo('atlas'),this.photo('walk'),titleFigure)
         c.restore(); this.texture.refresh(); return
       }
       if (deck===3) {
@@ -115,7 +115,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
         const held = run.grip === f || (run.grip !== undefined && f === run.hero)
         if (deck === 0) {
-          if (f.role === 'hero' && !held && pilotHero(c,this.photo('atlas'),f)) return
+          if (f.role === 'hero' && !held && pilotHero(c,this.photo('atlas'),this.photo('walk'),f)) return
           if (f.role === 'sword') { pilotSoldier(c,this.photo('soldier'),f,held); return }
         }
         figure(c,f,age,held)

@@ -18,7 +18,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAMES = (20, 26, 29, 31, 33, 35, 36, 37)
+WALK_FRAMES = tuple(range(25, 57, 2))
 FILES = {
+    'guan-yu-walk-grok-1.mp4': '8db5d4c3ba97d7a2cc90a3e0e60e421d11f1355f7533af70405edfed195b3fbc',
     'guan-yu-jab-grok.mp4': '41f48d9d294e3ae40f88ee247db062fe837a29382f9324c65eb41b47fdbc3fba',
     'soldier-master.jpg': 'eedadfd31f395b483d86696d331661d0d98de300fde5f69a841753cbd94c0290',
     'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
@@ -34,6 +36,27 @@ def matte(image):
     # even from opaque fringe pixels while preserving near-neutral metal.
     rgb[:, :, 2] = blue - np.maximum(0, signal - 7)
     return Image.fromarray(np.dstack((rgb, alpha * 255)).round().astype(np.uint8)).convert('RGBA')
+
+
+def pack_walk(sources, output):
+    name = 'guan-yu-walk-grok-1.mp4'
+    with tempfile.TemporaryDirectory(prefix='walk-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        w, h, cols = 628, 440, 4
+        atlas = Image.new('RGBA', (cols * w, 4 * h))
+        for slot, frame in enumerate(WALK_FRAMES):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                keyed = matte(decoded)
+            bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
+            if not bounds or not (48 <= bounds[0] < bounds[2] <= 668 and 3 <= bounds[1] <= 32 and 423 <= bounds[3] <= 439):
+                raise ValueError(f'Walk frame {frame} failed registration: {bounds}')
+            cell = keyed.crop((44, 0, 672, h))
+            atlas.paste(cell, (slot % cols * w, slot // cols * h))
+        atlas.save(output / 'guan-yu-walk.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': list(WALK_FRAMES), 'cell': [w, h], 'columns': cols, 'pivot': [266, 433],
+                'sourceFps': 24, 'scale': .337, 'cycleTicks': 36, 'sourceSha256': FILES[name]}
+    (output / 'guan-yu-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
 def pack(sources, output):
@@ -63,6 +86,7 @@ def pack(sources, output):
     manifest = {'sourceFrames': list(FRAMES), 'cell': [628, 432], 'columns': 4, 'pivot': [266, 427],
                 'sourceFps': 24, 'scale': .337, 'sourceSha256': FILES['guan-yu-jab-grok.mp4']}
     (output / 'guan-yu-jab.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    pack_walk(sources, output)
 
 
 if __name__ == '__main__':

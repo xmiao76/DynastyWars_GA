@@ -1,12 +1,21 @@
 import atlasUrl from './realism/guan-yu-jab.webp?url'
+import walkUrl from './realism/guan-yu-walk.webp?url'
+import walkText from './realism/guan-yu-walk.json?raw'
 import soldierUrl from './realism/soldier.webp?url'
 import deckUrl from './realism/prow.webp?url'
 import atlasText from './realism/guan-yu-jab.json?raw'
 import { MOVES } from './run'
 import type { Fighter } from './run'
 
-export const REALISM_FILES = { atlas: atlasUrl, soldier: soldierUrl, deck: deckUrl }
-const atlas = JSON.parse(atlasText) as { cell: [number, number]; pivot: [number, number]; columns: number; scale: number }
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, soldier: soldierUrl, deck: deckUrl }
+type Atlas = { cell: [number, number]; pivot: [number, number]; columns: number; scale: number }
+const atlas = JSON.parse(atlasText) as Atlas
+const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
+
+/** The deterministic movement counter stops on pauses and hit-stop. */
+export function walkFrame(motion: number) {
+  return Math.floor((motion % walk.cycleTicks) * walk.sourceFrames.length / walk.cycleTicks)
+}
 
 /** Contact at the first active tick; reverse the same uncut source span for recovery. */
 export function jabFrame(tick: number) {
@@ -16,15 +25,15 @@ export function jabFrame(tick: number) {
   return Math.max(0, 7 - Math.ceil((tick - start - active + 1) * 7 / end))
 }
 
-export function pilotHero(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+export function pilotHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSource, walkImage: CanvasImageSource, f: Fighter) {
   if (f.action && f.action.name !== 'jab' || f.down || f.dead || f.stun || f.z || f.dash) return false
-  const gait = (f.moving ? Math.sin(f.motion * .21) : 0)
-  const frame = f.action ? jabFrame(f.action.t) : 0
-  const [w = 628, h = 432] = atlas.cell
-  const [px = 266, py = 427] = atlas.pivot
-  c.save(); c.translate(f.x, f.y - Math.abs(gait) * 1.6); c.scale(f.face * atlas.scale, atlas.scale)
-  if (f.moving) c.transform(1, 0, -.045 + gait * .025, 1, 0, 0)
-  c.drawImage(image, (frame % atlas.columns) * w, Math.floor(frame / atlas.columns) * h, w, h, -px, -py, w, h)
+  const walking = f.moving && !f.action
+  const pack = walking ? walk : atlas
+  const frame = f.action ? jabFrame(f.action.t) : walking ? walkFrame(f.motion) : 0
+  const [w, h] = pack.cell
+  const [px, py] = pack.pivot
+  c.save(); c.translate(f.x, f.y); c.scale(f.face * pack.scale, pack.scale)
+  c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
   c.restore()
   return true
 }

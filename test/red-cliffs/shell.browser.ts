@@ -26,7 +26,7 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
   await expect(page.getByRole('heading', {name:/Red Cliffs Ablaze/i})).toBeVisible()
   if (info.project.name==='production') expect(await page.evaluate(()=>('__redCliffsVerify' in window))).toBe(false)
   await page.locator('canvas').waitFor()
-  for (const name of ['guan-yu-jab', 'soldier', 'prow']) {
+  for (const name of ['guan-yu-jab', 'guan-yu-walk', 'soldier', 'prow']) {
     expect([...assets].some(path => new RegExp(`/\\b${name}(?:-[^/]+)?\\.webp$`).test(path)), name).toBe(true)
   }
   await page.evaluate(async()=>{await document.fonts.load('19px "Cliffs CJK"','赤壁烽火');await document.fonts.ready})
@@ -57,6 +57,44 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
   await expect(page.locator('.hud-meta').first()).toContainText('COMBO 0')
   await expect(page.locator('.hud-right')).not.toContainText('Sword Soldier')
   expect(faults).toEqual([])
+})
+
+test('the actual walk atlas advances in both facings and stops on release', async ({page}) => {
+  await page.addInitScript(() => {
+    const samples: Array<{ frame: number; face: number }> = []
+    Object.assign(window, { gaitSamples: samples })
+    const original = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (image: CanvasImageSource, ...args: number[]) {
+      if (image instanceof HTMLImageElement && image.naturalWidth === 2512 && image.naturalHeight === 1760 && args.length === 8) {
+        samples.push({ frame: Math.floor(args[0]! / 628) + Math.floor(args[1]! / 440) * 4, face: Math.sign(this.getTransform().a) })
+      }
+      Reflect.apply(original, this, [image, ...args])
+    }
+  })
+  await page.goto('/')
+  await page.getByRole('button',{name:/Enter the Fleet/}).click()
+  await page.getByRole('button',{name:/Start Arcade/}).click()
+  await expect(page.locator('#hud')).toHaveAttribute('data-phase','combat')
+  for (const [key, face, name] of [['ArrowRight',1,'right'], ['ArrowLeft',-1,'left']] as const) {
+    // Use the first active deck at the same location and pace for each capture.
+    if (face < 0) {
+      await page.keyboard.press('Escape')
+      await page.getByRole('button',{name:'Restart Run'}).click()
+      await expect(page.locator('#hud')).toHaveAttribute('data-phase','combat')
+    }
+    await page.evaluate(() => { (window as unknown as { gaitSamples: unknown[] }).gaitSamples.length = 0 })
+    await page.keyboard.down(key)
+    await expect.poll(async () => page.evaluate(f => {
+      const samples = (window as unknown as {gaitSamples: Array<{frame:number;face:number}>}).gaitSamples
+      return new Set(samples.filter(s => s.face === f).map(s => s.frame)).size
+    }, face)).toBeGreaterThanOrEqual(4)
+    await shot(page,`03-walk-${name}`)
+    await page.keyboard.up(key)
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    const sampleCount = () => page.evaluate(() => (window as unknown as { gaitSamples: unknown[] }).gaitSamples.length)
+    const atStop = await sampleCount()
+    expect(await sampleCount()).toBe(atStop)
+  }
 })
 
 test('1024×768 Remix and mute persist on the static site', async({page,baseURL})=>{
