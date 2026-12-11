@@ -13,6 +13,8 @@ import archerUrl from './realism/archer.webp?url'
 import shotUrl from './realism/archer-shot.webp?url'
 import shotText from './realism/archer-shot.json?raw'
 import bruteUrl from './realism/brute.webp?url'
+import crushUrl from './realism/brute-crush.webp?url'
+import crushText from './realism/brute-crush.json?raw'
 import bossUrl from './realism/yu-jin.webp?url'
 import deckUrl from './realism/prow.webp?url'
 import gangplankUrl from './realism/gangplank.webp?url'
@@ -37,7 +39,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
-  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, boss: bossUrl, props: propsUrl }
+  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, props: propsUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
@@ -60,6 +62,7 @@ const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames:
 const jump = JSON.parse(jumpText) as Atlas
 const thrust = JSON.parse(thrustText) as Atlas
 const shot = JSON.parse(shotText) as Atlas
+const crush = JSON.parse(crushText) as Atlas
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
 export const WALK_CYCLE_TICKS = walk.cycleTicks
@@ -197,6 +200,23 @@ export function paintArcherShot(c: CanvasRenderingContext2D, image: CanvasImageS
   if (f.role !== 'archer' || f.action?.name !== 'shot' || f.down || f.dead || f.stun || f.thrown) return false
   const frame = archerShotFrame(f.action.t)
   const { cell: [w, h], pivot: [x, y], columns, scale } = shot
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
+  c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
+  c.restore()
+  return true
+}
+
+export function bruteCrushFrame(tick: number) {
+  const { start, active, end } = MOVES.crush
+  if (tick < start) return Math.min(8, Math.floor(Math.max(0, tick) * 9 / start))
+  if (tick < start + active) return tick < start + 4 ? 9 : 10
+  return Math.min(15, 11 + Math.floor((tick - start - active) * 5 / end))
+}
+
+export function paintBruteCrush(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (f.role !== 'brute' || f.action?.name !== 'crush' || f.down || f.dead || f.stun || f.thrown) return false
+  const frame = bruteCrushFrame(f.action.t)
+  const { cell: [w, h], pivot: [x, y], columns, scale } = crush
   c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
   c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
   c.restore()

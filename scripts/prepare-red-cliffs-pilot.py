@@ -33,7 +33,17 @@ THRUST_KEYS = ((5, 315, 362), (12, 315, 362), (17, 312, 362), (21, 307, 362),
 # The third Archer take holds the stance; use the intact boots from frame 5
 # for the low crop on the subsequent keys. Never select a clipped bow pose.
 SHOT_KEYS = (5, 8, 12, 15, 17, 35, 39, 49, 70, 83, 87, 95)
+# Source frame and stance origin, followed (when isolated) by the blade
+# guard x / y and downhill mask slope. The oversized blade on extension
+# is shortened around the guard without detaching the hand or hilt.
+CRUSH_KEYS = ((5, 302, 382), (10, 302, 382), (15, 302, 382), (21, 302, 382),
+              (29, 304, 382), (37, 308, 382), (41, 313, 382), (45, 318, 382),
+              (49, 322, 382), (51, 324, 382, 458, 267, -.2),
+              (53, 323, 382, 444, 295, -.2), (65, 321, 382, 442, 296, -.2),
+              (77, 321, 382, 438, 293, -.2), (85, 320, 382, 410, 275, -.2),
+              (93, 316, 380), (97, 313, 380))
 FILES = {
+    'brute-crush-grok.mp4': 'c4f411cc25449aed55cda0aecbb422a4cfe7138ef7c187eb9d6eb70766f006c8',
     'archer-shot-grok-3.mp4': '4178dbcd537ef5fc06b3bd677e7c28b4dc0d359d506e74495e91673d2cc3fa30',
     'spearman-thrust-grok.mp4': '690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069',
     'guan-yu-jump-grok-2.mp4': '21af5d17222176ac4bb22d39f687cbcc7901b9c73b5b60c892764f7ce8bb5bb8',
@@ -219,6 +229,41 @@ def pack_shot(sources, output):
     (output / 'archer-shot.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
+def pack_crush(sources, output):
+    name = 'brute-crush-grok.mp4'
+    w, h, cols = 256, 200, 4
+    px, py = 88, 192
+    atlas = Image.new('RGBA', (w * cols, h * 4))
+    with tempfile.TemporaryDirectory(prefix='crush-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        for slot, (frame, x, y, *blade) in enumerate(CRUSH_KEYS):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                keyed = matte(decoded)
+            if blade:
+                gx, gy, slope = blade
+                row, col = np.ogrid[:keyed.height, :keyed.width]
+                selection = (col >= gx + slope * (row - gy)) & (abs(row - gy) <= 100)
+                rgba = np.asarray(keyed).copy()
+                shaft = rgba.copy()
+                shaft[~selection, 3] = 0
+                rgba[selection, 3] = 0
+                # Anchor the short blade at the guard; preserve the ring and hand.
+                shortened = Image.fromarray(shaft).transform(keyed.size, Image.Transform.AFFINE,
+                    (2, -slope, -gx + slope * gy, 0, 1, 0), Image.Resampling.BICUBIC)
+                keyed = Image.alpha_composite(Image.fromarray(rgba), shortened)
+            left, top = x - px * 2, y - py * 2
+            cell = keyed.crop((left, top, left + w * 2, top + h * 2))
+            bounds = cell.getchannel('A').point(lambda v: 255 if v > 165 else 0).getbbox()
+            if not bounds or not (2 <= bounds[0] and 2 <= bounds[1] and bounds[2] <= w*2 - 2 and bounds[3] <= h*2 - 2):
+                raise ValueError(f'Crush frame {frame} touches the registered cell edge: {bounds}')
+            atlas.paste(cell.resize((w, h), Image.Resampling.LANCZOS), (slot % cols * w, slot // cols * h))
+    atlas.save(output / 'brute-crush.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': [key[0] for key in CRUSH_KEYS], 'cell': [w, h], 'columns': cols,
+                'pivot': [px, py], 'sourceFps': 24, 'scale': 1.04, 'sourceSha256': FILES[name]}
+    (output / 'brute-crush.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
 def pack_props(sources, output):
     # One 2x2 atlas; register each isolated silhouette at bottom center.
     with Image.open(sources / 'props-master.jpg') as original:
@@ -278,6 +323,7 @@ def pack(sources, output):
     pack_cast(sources, output)
     pack_thrust(sources, output)
     pack_shot(sources, output)
+    pack_crush(sources, output)
     pack_props(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'

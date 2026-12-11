@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-10 — Issue #1: Brute heavy swing
+
+- Added sixteen registered keys for the Brute’s overhead tell, impact, and recovery. Shortened the oversized blade on selected extension keys; the armor window, 20-HP damage, and knockback are unchanged. Reviewed [matched before/after captures](artifacts/red-cliffs/brute-comparison.png). All 26 packaged files reproduced byte-identically.
+- Typecheck, lint, focused tests **26/26**, standalone browser **21 passed / 8 intentional production skips** (including three Firefox smoke tests), legacy visual **5/5**, legacy production **18/18**, and standalone build passed. The next art gap is Yu Jin’s boss motion. No push or deployment.
+
 ### 2026-12-10 — Issue #1: Archer aim and release
 
 - Animated the Archer’s bow raise, held aim, release, and lowering with twelve keys from the third Grok take. The first two takes failed bow clearance or art consistency. Retained the intact guard boots and repaired the lower crop; the projectile now draws from the bow without changing the hit lane or damage. Reviewed [matched live encounter captures](artifacts/red-cliffs/archer-comparison.png) against `2c44c3e`.

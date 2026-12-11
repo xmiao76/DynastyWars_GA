@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { archerShotFrame, jabFrame, jumpFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
+import { archerShotFrame, bruteCrushFrame, jabFrame, jumpFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
 import { JUMP_SPEED, MOVES, Run } from '../../src/red-cliffs/run'
 
 it('uses one registered contact frame throughout the jab active window', () => {
@@ -65,4 +65,14 @@ it('holds archer aim before the arrow tick, releases, and lowers the bow', () =>
   expect(frames.slice(start - 12, start)).toEqual(Array(12).fill(7))
   expect(frames[start]).toBe(8)
   expect(frames.at(-1)).toBe(11)
+})
+
+it('uses the Brute contact pose at the active tick and progresses through recovery', () => {
+  const { start, active, end } = MOVES.crush
+  const frames = Array.from({ length: start + active + end }, (_, tick) => bruteCrushFrame(tick))
+  expect([...new Set(frames)]).toEqual(Array.from({ length: 16 }, (_, index) => index))
+  expect(frames[start - 1]).toBe(8)
+  expect(frames[start]).toBe(9)
+  expect(frames[start + active]).toBe(11)
+  expect(frames.at(-1)).toBe(15)
 })

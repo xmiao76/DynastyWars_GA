@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintArcherShot, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -180,6 +180,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (f.role === 'sword' && !held && paintSwordSweep(c,this.photo('swordSweep'),f)) return
         if (f.role === 'spear' && !held && paintSpearThrust(c,this.photo('thrust'),f)) return
         if (f.role === 'archer' && !held && paintArcherShot(c,this.photo('shot'),f)) return
+        if (f.role === 'brute' && paintBruteCrush(c,this.photo('crush'),f)) return
         paintEnemy(c,this.photo(f.role),f,f.role,held)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)

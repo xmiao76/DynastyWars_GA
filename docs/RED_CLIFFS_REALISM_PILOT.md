@@ -46,7 +46,7 @@ Two Grok subscription requests produced the remaining four enemy references, two
 | `spear-archer-master.jpg` | Slate lamellar spearman and russet bowman with quiver. | `99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25` |
 | `brute-yu-jin-master.jpg` | Heavy infantry in broad iron shoulder plates and Yu Jin with crested helmet and crimson cloak. | `0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff` |
 
-Distinct neutral portraits replace the stylized enemy bodies on every deck. The Sword Soldier, Spearman and Archer have dedicated signature attacks below. Other enemy actions and locomotion use pose transforms rather than distinct clips. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
+Distinct neutral portraits replace the stylized enemy bodies on every deck. The four regular enemy roles have dedicated signature attacks below. Other enemy actions and locomotion use pose transforms rather than distinct clips. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
 
 ### Sword Soldier sweep
 
@@ -80,6 +80,15 @@ Three Grok Imagine Video 1.5 takes decoded to 97 frames at 736×400. The first c
 | `archer-shot-grok-3.mp4` (selected keys) | `4178dbcd537ef5fc06b3bd677e7c28b4dc0d359d506e74495e91673d2cc3fa30` |
 
 The accepted brief asked for a locked wide shot, a compact bow, and raise, aim, release and lowering against solid blue. [Matched Archer Deck captures](../artifacts/red-cliffs/archer-comparison.png).
+
+### Brute crush
+
+The replacement Muse account accepted a four-second render request, but the tool did not return a confirmed file (`muse-mxihpx61-9glm0p`). The request was not repeated. Grok Imagine Video 1.5 delivered a separate take that decoded to 97 frames at 736×400. Its brief asked for a wide fixed view, matching armor and a single overhead windup into a low swing. The pack registers sixteen keys to the deck, excludes the closest-to-edge swing pose, and shortens the visibly enlarged blade on five extension/recovery keys at the guard. The hand and ring pommel stay in place. Pose selection follows the existing windup, active window, and recovery; it does not alter armor, damage, or knockback. The final clip pose is a low guard, not an identical return to the original still. [Matched Burning Deck captures](../artifacts/red-cliffs/brute-comparison.png).
+
+| Source | SHA-256 |
+| --- | --- |
+| `brute-crush-grok-ref.webp` | `7cac01e0bf490eb4fa8ea514398f29f8ba8615d3217c28a845fe1a5d89237bb3` |
+| `brute-crush-grok.mp4` | `c4f411cc25449aed55cda0aecbb422a4cfe7138ef7c187eb9d6eb70766f006c8` |
 
 ### Guan Yu grapple
 
@@ -123,7 +132,8 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
 | Spearman thrust | Twelve keyed video poses, including planted windup, extension and retraction. [Matched Gangplank captures](../artifacts/red-cliffs/spear-comparison.png). |
 | Archer shot | Twelve keyed video poses with planted-foot repair. Raise, hold, release, and lowering share a single anchor. |
-| Infantry and boss locomotion and reactions; Brute and Yu Jin attacks | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
+| Brute crush | Sixteen keyed video poses for the overhead swing, low follow-through and recovery. The blade was shortened on selected keys to better match the reference. |
+| Infantry and boss locomotion and reactions; Yu Jin attacks | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
 
 ## Review
 
