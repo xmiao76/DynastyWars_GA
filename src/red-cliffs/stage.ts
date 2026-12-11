@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { figure, shadow } from './figure'
 import { HEIGHT, WIDTH } from './fleet'
-import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintSwordSweep, pilotHero, REALISM_FILES } from './realism'
+import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintJump, paintSwordSweep, pilotHero, REALISM_FILES } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, gradient, line, oval, path, random, TAU } from './scenery'
@@ -118,7 +118,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
         const held = run.grip === f || (run.grip !== undefined && f === run.hero)
         if (f.role === 'hero' && (paintGrapple(c,this.photo('reach'),f,run.grip) ||
-            pilotHero(c,this.photo('atlas'),this.photo('walk'),f))) return
+            paintJump(c,this.photo('jump'),f) || pilotHero(c,this.photo('atlas'),this.photo('walk'),f))) return
         if (f.role !== 'hero') {
           if (f.role === 'sword' && !held && paintSwordSweep(c,this.photo('swordSweep'),f)) return
           paintEnemy(c,this.photo(f.role),f,f.role,held); return

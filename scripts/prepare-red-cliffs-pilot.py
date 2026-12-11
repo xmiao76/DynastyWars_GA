@@ -19,7 +19,14 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 FRAMES = (20, 26, 29, 31, 33, 35, 36, 37)
 WALK_FRAMES = tuple(range(25, 57, 2))
+# source frame, horizontal stance center, lowest boot; remove source flight
+# translation so the browser applies the simulation trajectory exactly once.
+JUMP_KEYS = ((31, 312, 425), (34, 312, 425), (36, 315, 423),
+             (38, 316, 395), (40, 317, 375), (42, 320, 369),
+             (44, 326, 377), (46, 332, 399), (48, 337, 425),
+             (52, 337, 425), (55, 336, 425), (61, 332, 421))
 FILES = {
+    'guan-yu-jump-grok-2.mp4': '21af5d17222176ac4bb22d39f687cbcc7901b9c73b5b60c892764f7ce8bb5bb8',
     'guan-yu-walk-grok-1.mp4': '8db5d4c3ba97d7a2cc90a3e0e60e421d11f1355f7533af70405edfed195b3fbc',
     'guan-yu-jab-grok.mp4': '41f48d9d294e3ae40f88ee247db062fe837a29382f9324c65eb41b47fdbc3fba',
     'soldier-master.jpg': 'eedadfd31f395b483d86696d331661d0d98de300fde5f69a841753cbd94c0290',
@@ -73,6 +80,30 @@ def pack_walk(sources, output):
     manifest = {'sourceFrames': list(WALK_FRAMES), 'cell': [w, h], 'columns': cols, 'pivot': [266, 433],
                 'sourceFps': 24, 'scale': .337, 'cycleTicks': 36, 'sourceSha256': FILES[name]}
     (output / 'guan-yu-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
+def pack_jump(sources, output):
+    name = 'guan-yu-jump-grok-2.mp4'
+    w, h, cols = 364, 388, 4
+    px, py = 154, 377
+    sheet = Image.new('RGBA', (w * cols, h * 3))
+    with tempfile.TemporaryDirectory(prefix='jump-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        for slot, (frame, x, y) in enumerate(JUMP_KEYS):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                keyed = matte(decoded)
+            bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
+            left, top = x - px, y - py
+            if not bounds or not (left + 3 <= bounds[0] and top + 3 <= bounds[1] and
+                                  bounds[2] <= left + w - 3 and bounds[3] <= top + h - 3 and
+                                  3 <= bounds[1] and bounds[3] < keyed.height - 3):
+                raise ValueError(f'Jump frame {frame} clips or cannot be registered: {bounds}')
+            sheet.paste(keyed.crop((left, top, left + w, top + h)), (slot % cols * w, slot // cols * h))
+    sheet.save(output / 'guan-yu-jump.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': [frame for frame, _, _ in JUMP_KEYS], 'cell': [w, h], 'columns': cols,
+                'pivot': [px, py], 'sourceFps': 24, 'scale': .537, 'sourceSha256': FILES[name]}
+    (output / 'guan-yu-jump.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
 def pack_cast(sources, output):
@@ -155,6 +186,7 @@ def pack(sources, output):
                 'sourceFps': 24, 'scale': .337, 'sourceSha256': FILES['guan-yu-jab-grok.mp4']}
     (output / 'guan-yu-jab.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     pack_walk(sources, output)
+    pack_jump(sources, output)
     pack_cast(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'

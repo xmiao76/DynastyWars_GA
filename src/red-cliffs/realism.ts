@@ -2,6 +2,8 @@ import atlasUrl from './realism/guan-yu-jab.webp?url'
 import walkUrl from './realism/guan-yu-walk.webp?url'
 import walkText from './realism/guan-yu-walk.json?raw'
 import reachUrl from './realism/guan-yu-reach.webp?url'
+import jumpUrl from './realism/guan-yu-jump.webp?url'
+import jumpText from './realism/guan-yu-jump.json?raw'
 import soldierUrl from './realism/soldier.webp?url'
 import swordSweepUrl from './realism/soldier-sweep.webp?url'
 import spearUrl from './realism/spearman.webp?url'
@@ -27,7 +29,7 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
   spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl }
 // Registered source rectangles: x/y origin relative to the feet, then display size.
 const enemyRect = {
@@ -40,6 +42,7 @@ const enemyRect = {
 type Atlas = { cell: [number, number]; pivot: [number, number]; columns: number; scale: number }
 const atlas = JSON.parse(atlasText) as Atlas
 const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
+const jump = JSON.parse(jumpText) as Atlas
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
 export function walkFrame(motion: number) {
@@ -64,6 +67,24 @@ export function pilotHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSour
   c.save(); c.translate(f.x, f.y); c.scale(f.face * pack.scale, pack.scale)
   if (f.stun) c.transform(1, 0, .095 * Math.min(1, f.stun / 12), 1, 0, 0)
   c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
+  c.restore()
+  return true
+}
+
+/** Map existing jump velocity to the pose sequence. Physics owns all vertical travel. */
+export function jumpFrame(z: number, vz: number, landPose = 0) {
+  if (z <= 0) return landPose > 0 ? 9 + Math.min(2, Math.floor((9 - landPose) / 3)) : undefined
+  return Math.min(8, Math.max(0, Math.floor((9.2 - vz) / 2.05)))
+}
+
+export function paintJump(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (f.action || f.down || f.dead || f.stun) return false
+  const frame = jumpFrame(f.z, f.vz, f.moving ? 0 : f.landPose)
+  if (frame === undefined) return false
+  const [w, h] = jump.cell
+  const [x, y] = jump.pivot
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * jump.scale, jump.scale)
+  c.drawImage(image, frame % jump.columns * w, Math.floor(frame / jump.columns) * h, w, h, -x, -y, w, h)
   c.restore()
   return true
 }

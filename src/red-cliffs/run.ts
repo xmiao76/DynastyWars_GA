@@ -30,6 +30,7 @@ export type Fighter = {
   id: number; role: Role | 'hero'; x: number; y: number; z: number; vz: number; vx: number; face: number;
   hp: number; maxHp: number; down: number; inv: number; stun: number; entry: number; dead: number; cd: number;
   moving: boolean; motion: number; dash: number; resist?: number; action?: Action; thrown?: { hits: Set<number>; dir: number };
+  landPose?: number; // render-only recovery countdown for a neutral jump
 }
 export type Prop = { id: number; kind: PropKind; x: number; y: number; gone: boolean }
 export type Arrow = { x: number; y: number; dir: number; life: number }
@@ -108,6 +109,7 @@ export class Run {
   }
   private begin(f: Fighter, name: AttackName, lane = f.y, x = f.x, second = false) {
     f.action = { name, t: 0, lane, x, hits: new Set(), second, paid: false }
+    f.landPose = 0
     f.moving = false
     if (f.id) this.cue('windup', f)
     return f.action
@@ -228,8 +230,12 @@ export class Run {
     if (f.down > 0 && --f.down === 0) f.inv = 24
     f.moving = false
     if (f.dead) f.dead++
+    if (f.landPose) f.landPose--
     if (f.z > 0 || f.vz > 0) {
-      if (f.action?.name !== 'leap') { f.z = Math.max(0,f.z + f.vz); f.vz = f.z === 0 ? 0 : f.vz - .47 }
+      if (f.action?.name !== 'leap') {
+        f.z = Math.max(0,f.z + f.vz); f.vz = f.z === 0 ? 0 : f.vz - .47
+        if (f.z === 0 && f.role === 'hero' && !f.action && !f.down && !f.stun && !f.dead) f.landPose = 9
+      }
     }
     f.x += f.vx
     if (f.thrown) {

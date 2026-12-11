@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · Realistic prow pilot
 
-The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk and jab and distinct neutral art for all five enemy roles are available throughout the route. The Sword Soldier has a textured sweep fallback, and Guan Yu keeps his realistic guard sprite during light hit-stun. Other enemy animations and remaining hero moves are still provisional; this is not the full visual redo of issue #1.
+The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk, jab, and neutral jump share the same character reference. All five enemy roles have distinct base art. The Sword Soldier has a textured sweep fallback, and Guan Yu keeps his realistic guard sprite during light hit-stun. Other enemy animations and remaining hero moves are still provisional; this is not the full visual redo of issue #1.
 
 ## Source media and decisions
 
@@ -63,6 +63,18 @@ The replacement uses a masked shoulder/arm/prop layer from the original still, r
 
 Grok edited the immutable Guan Yu reference into a one-handed reach still (`guan-yu-reach-master.jpg`, SHA-256 `543dfbbc49e090cbe42b116835657d417eeaf12af6fad2a474c0297998627dd6`). The prompt preserved his costume, scale, light, blue screen and full prop. The shipping crop registers the hand and stance origin; the renderer aligns the hand to the held body's collar, mirrors both facings, and uses a short release pose before returning to the video-derived guard. The original throw still sets the victim's lift and velocity on the release tick; the only extra action field selects art. These are staged still poses, not authored paired skeletal motion. There is no separate pummel movement, and the victim's airborne reaction still uses its neutral sprite. In the development browser, the verification bridge places the soldier on either side, then normal movement enters the hold. The check verifies the existing throw's initial lift and velocity and the real painted release and return-to-guard sprites. See the [matching before/after captures](../artifacts/red-cliffs/grapple-comparison.png).
 
+### Guan Yu neutral jump
+
+Grok Imagine Video 1.5 generated two four-second takes at 480p, 3:2; both decoded to 97 frames (672×448, 24 fps). The first uses `grok-ref-312.webp` and cuts off the head and weapon near the apex, so it is not shipped. The second uses the same immutable master reduced to 200×133 and pasted at (56, 68) on a 312×208 blue WebP (quality 20). The padded brief requested a low hop in place, a fixed camera and an unchanged two-handed grip and prop. No third attempt was needed.
+
+| Source | SHA-256 |
+| --- | --- |
+| `guan-yu-jump-grok-1.mp4` (rejected) | `4ada798f6b0fabd7c2e0dfef2a26592301686d9ed2a5d095fcca3761f04fabbe` |
+| `grok-jump-padded.webp` | `ed494e1ca5aa215ce9ea042a4d8c0b064eb979f0d8ba2d847dee564cb04811d2` |
+| `guan-yu-jump-grok-2.mp4` | `21af5d17222176ac4bb22d39f687cbcc7901b9c73b5b60c892764f7ce8bb5bb8` |
+
+The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each has a marked stance center and lowest boot, with one shared scale. This removes the clip's translation so game height is applied only once. Existing jump velocity selects rise/fall poses; a nine-tick visual settle starts on landing and yields to movement or action. This covers the **neutral jump only**, not airborne attacks. The weapon and head stay in the chosen frames; the padded take produces a softer image than the grounded guard.
+
 ## Reproduce the shipping files
 
 ```sh
@@ -77,6 +89,7 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | --- | --- |
 | Guan Yu guard | Registered video pose, also used on title. No separate idle loop. |
 | Guan Yu walk | Sixteen extracted poses in a cycle. Foot-placement polish remains open. |
+| Guan Yu neutral jump | Twelve extracted rise, fall and settle poses. Existing physics applies the trajectory; keyboard playback tested in both facings in development and production. [Before/after captures](../artifacts/red-cliffs/jump-comparison.png). |
 | Guan Yu jab | Extracted startup and contact, with reversed recovery. |
 | Guan Yu light recoil | Guard pose with a timed lean. This maintains costume and silhouette, but is not a new reaction clip. |
 | Guan Yu grapple and throw release | Registered reach still, aligned to the held Soldier in both facings. The victim uses a transformed cutout. No dedicated pummel, release, or landing clip. |

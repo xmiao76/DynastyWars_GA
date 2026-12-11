@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { jabFrame, swordSweepFrame, walkFrame } from '../../src/red-cliffs/realism'
+import { jabFrame, jumpFrame, swordSweepFrame, walkFrame } from '../../src/red-cliffs/realism'
 import { MOVES } from '../../src/red-cliffs/run'
 
 it('uses one registered contact frame throughout the jab active window', () => {
@@ -17,6 +17,13 @@ it('plays every video walk key in order and loops on the next simulation step', 
   expect([...new Set(cycle)]).toEqual(Array.from({length: 16}, (_, frame) => frame))
   expect(cycle[35]).toBe(15)
   expect(Array.from({length: 36}, (_, tick) => walkFrame(tick + 36))).toEqual(cycle)
+})
+
+it('maps neutral jump velocity to rising and falling keys, then clears landing', () => {
+  const flight = Array.from({ length: 40 }, (_, tick) => jumpFrame(1, 9.2 - tick * .47))
+  expect([...new Set(flight)]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
+  expect([9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(tick => jumpFrame(0, 0, tick)))
+    .toEqual([9, 9, 9, 10, 10, 10, 11, 11, 11, undefined])
 })
 
 it('keeps the Soldier in windup until its active tick and recovers to neutral', () => {
