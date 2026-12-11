@@ -1,4 +1,4 @@
-import { chooseDeck, DECKS, ROLE_NAME } from './fleet'
+import { chooseDeck, crossingPose, DECKS, ENTRY_X, ENTRY_Y, ROLE_NAME, TRAVEL_TICKS, WALK_SPEED } from './fleet'
 import type { Deck, Entry, Mode, PropKind, Role } from './fleet'
 import type { Input } from './controls'
 import { newStats } from './records'
@@ -22,7 +22,6 @@ const COMBO: AttackName[] = ['jab', 'slash', 'rise', 'heavy']
 const BOSS_PATTERNS: AttackName[] = ['sabre','charge','volley','leap','double']
 const HP = { sword: 43, spear: 55, archer: 42, brute: 105, boss: 425, hero: 150 }
 const APPROACH_SPEED: Record<Role, number> = { sword: 1.83, spear: 1.76, archer: 1.73, brute: 1.18, boss: 2.1 }
-const WALK_SPEED = 3.65
 const DASH_SPEED = 7.25
 export const JUMP_SPEED = 10.65
 const JUMP_GRAVITY = .63
@@ -44,7 +43,8 @@ export const FIRE = [{ x: 435, y: 390 }, { x: 805, y: 449 }]
 export const MAST = { x: 644, y: 429, w: 184, lane: 20, warn: 240, fall: 378, end: 413 }
 
 export class Run {
-  hero = this.actor(0,'hero',148,421,0)
+  hero = this.actor(0,'hero',ENTRY_X,ENTRY_Y,0)
+  travel?: { ticks: number; x: number; y: number; motion: number }
   enemies: Fighter[] = []
   props: Prop[] = []
   arrows: Arrow[] = []
@@ -94,7 +94,8 @@ export class Run {
     this.deckIndex = index; this.deck = chooseDeck(index, this.mode, this.seed)
     this.checkpoint = clone(this.stats)
     this.wave = this.delay = this.age = this.freeze = this.combo = this.comboTime = this.chain = this.chainTime = this.pressure = this.pattern = 0
-    this.hero = { ...this.actor(0,'hero',148,421,0), hp: this.hero.hp, inv: 25 }
+    this.hero = { ...this.actor(0,'hero',ENTRY_X,ENTRY_Y,0), hp: this.hero.hp, inv: 25 }
+    this.travel = undefined
     this.enemies = []; this.arrows = []; this.lastEnemy = this.grip = undefined; this.command = undefined
     this.go = this.reinforcement = this.damagedBossDeck = false; this.phase = 1; this.lastPatterns.length = 0
     this.bonus = { throws: 0, barrels: 0, punishes: 0 }; this.serial = index * 100
@@ -364,6 +365,14 @@ export class Run {
     this.tick++
     if (this.intro > 0) { this.intro--; return }
     this.stats.ticks++
+    if (this.travel) {
+      if (++this.travel.ticks === TRAVEL_TICKS) {
+        const stride = crossingPose(this.travel).motion
+        this.open(this.deckIndex + 1)
+        this.hero.motion = stride
+      }
+      return
+    }
     if (input.action) this.command = { input: { ...input }, life: 19 }
     if (this.freeze > 0) { this.freeze--; return }
     this.age++
@@ -414,7 +423,11 @@ export class Run {
         else { this.go = true; this.arrows = []; this.cue('clear', { x: 830, y: 425 }, 'DECK CLEAR') }
       }
     }
-    if (this.go && this.hero.x >= 897 && this.hero.hp > 0 && this.deckIndex < DECKS.length - 1) this.open(this.deckIndex+1)
+    if (this.go && this.hero.x >= 897 && this.hero.hp > 0 && !this.hero.z && !this.hero.down && !this.hero.action && this.deckIndex < DECKS.length - 1) {
+      this.travel = { ticks: 0, x: this.hero.x, y: this.hero.y, motion: this.hero.motion }
+      this.command = undefined
+      this.arrows = []
+    }
   }
   enemyName(f: Fighter) { return f.role === 'hero' ? 'Guan Yu · 关羽' : ROLE_NAME[f.role] }
 }

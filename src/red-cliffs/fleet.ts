@@ -7,6 +7,20 @@ export type Deck = { name: string; chinese: string; cue: string; min: number; ma
 
 export const WIDTH = 960
 export const HEIGHT = 540
+export const TRAVEL_OVERLAP = 80
+export const TRAVEL_SPAN = WIDTH - TRAVEL_OVERLAP
+export const TRAVEL_TICKS = 66
+export const ENTRY_X = 148
+export const ENTRY_Y = 421
+export const WALK_SPEED = 3.65
+
+export function crossingPose(travel: { ticks: number; x: number; y: number; motion: number }) {
+  const t = travel.ticks / TRAVEL_TICKS
+  const pan = TRAVEL_SPAN * t * t * (3 - 2 * t)
+  const distance = (TRAVEL_SPAN + ENTRY_X - travel.x) * t
+  return { pan, x: travel.x + distance - pan, y: travel.y + (ENTRY_Y - travel.y) * t,
+    motion: travel.motion + Math.round(distance / WALK_SPEED) }
+}
 export const DECKS: readonly Deck[] = [
   { name: 'Prow', chinese: '船首', cue: 'Close the distance. Land a hit, then press J again.', min: 365, max: 470, waves: [
     [['sword', 350, 419]], [['sword', 620, 419], ['sword', 675, 420, 28]],

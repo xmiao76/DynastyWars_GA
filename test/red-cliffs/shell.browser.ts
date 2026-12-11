@@ -17,6 +17,21 @@ test.use({ video: 'on' })
 
 test('title → ready → Arcade, real keyboard contact, pause/focus reset, and restart', async ({page,baseURL}, info) => {
   const faults = observe(page,baseURL!)
+  // Observe actual painted positions, not wall time: a loaded browser may
+  // have advanced fewer gameplay ticks by the time a timeout expires.
+  await page.addInitScript(() => {
+    const position = { hero: 0, soldier: 0 }
+    Object.assign(window, { firstContactPosition: position })
+    const original = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (image: CanvasImageSource, ...args: number[]) {
+      if (image instanceof HTMLImageElement) {
+        const m = this.getTransform()
+        if (image.naturalWidth === 2512 && args.length === 8) position.hero = m.e / 2
+        if (image.naturalWidth === 274 && image.naturalHeight === 410 && args.length === 4) position.soldier = m.e / 2
+      }
+      Reflect.apply(original, this, [image, ...args])
+    }
+  })
   const assets = new Set<string>()
   page.on('response', response => {
     // Phaser fetches image bytes through XHR before decoding a generated blob URL.
@@ -40,7 +55,12 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
   await expect(page.locator('#hud')).toHaveAttribute('data-phase','combat')
   await shot(page,'02-prow-idle')
   await page.keyboard.down('ArrowRight')
-  await page.waitForTimeout(280)
+  await page.waitForFunction(() => {
+    const { hero, soldier } = (window as unknown as {
+      firstContactPosition: { hero: number; soldier: number }
+    }).firstContactPosition
+    return soldier > hero && soldier - hero <= 95
+  })
   await page.keyboard.up('ArrowRight')
   await page.keyboard.press('j')
   await expect(page.locator('.hud-right')).toContainText('Sword Soldier')

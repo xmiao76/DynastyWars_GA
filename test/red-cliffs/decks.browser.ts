@@ -29,6 +29,7 @@ test('all six deck plates display at their actual encounter positions', async ({
       const run = window.__redCliffsVerify!.read()!
       run.intro = 0; run.go = true; run.hero.x = 906
       run.step({ x: 1, y: 0 })
+      for (let tick = 0; tick < 120 && run.travel; tick++) run.step()
       if (run.deckIndex !== next) throw new Error(`Unexpected deck: ${run.deckIndex}`)
     }, index)
     await page.keyboard.press('Escape')

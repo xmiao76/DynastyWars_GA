@@ -77,7 +77,7 @@ function paintHud() {
   const r=run, h=r.hero, boss=r.enemies.find(f=>f.role==='boss'), foe=boss ?? r.lastEnemy
   const html = `<div class="hud-left"><b>Guan Yu · 关羽</b>${bar(h.hp,h.maxHp)}<div class="hud-meta"><span>HP ${h.hp} / ${h.maxHp}</span><span>COMBO ${r.combo}</span></div></div><div class="hud-mid"><span class="hud-label">${modeLabel(r)} · ${r.deckIndex+1} / 6</span><br><b>${r.deck.name} · ${r.deck.chinese}</b></div><div class="hud-right">${foe?`<b>${r.enemyName(foe)}</b>${bar(foe.hp,foe.maxHp)}`:'<span class="hud-label">SCORE</span>'}<div class="hud-meta"><span>${boss?`PHASE ${r.phase}`:time(r.stats.ticks)}</span><b>${number(score(r.stats))}</b></div></div>`
   if (html !== lastHud) { hud.innerHTML = html; lastHud = html }
-  const phase = r.intro > 0 ? 'intro' : 'combat'
+  const phase = r.travel ? 'travel' : r.intro > 0 ? 'intro' : 'combat'
   if (hud.dataset.phase !== phase) hud.dataset.phase = phase
 }
 function applyMute() { sound.mute(records.muted); mute.textContent = `M · Sound ${records.muted?'off':'on'}`; mute.setAttribute('aria-pressed',String(records.muted)) }

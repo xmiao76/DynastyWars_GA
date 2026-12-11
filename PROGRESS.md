@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-10 — Issue #1: playable travel between the six decks
+
+- Replaced the five instantaneous deck cuts with a 66-tick crossing. Guan Yu walks continuously while the camera pans across a feathered join, with foreground ember parallax. Combat and encounter hazards wait for arrival; the next deck snapshots the same health and score. Pause freezes travel; retry resets it. The still plates remain distinct rather than a single simulated ship.
+- Typecheck, lint, focused units **23/23**, standalone Chromium **15 passed / 5 development-only skips**, legacy visual **5/5**, legacy production **18/18**, and the standalone build passed. The browser observed monotonic camera motion on all five exits from prepared cleared decks. The first regression run exposed a wall-time-sensitive keyboard test; the final test uses observed fighter separation and still asserts the original hit damage. Reviewed the [matched application captures](artifacts/red-cliffs/travel-comparison.png).
+- The remaining release work includes realistic pickups and hazard art, distinct hero/enemy action coverage, and hands-on pacing, sound and browser acceptance. No push or deployment.
+
 ### 2026-12-10 — Issue #1 follow-up: consistent Guan Yu art and quicker cast motion
 
 - Removed the illustrated Guan Yu from the render path. Dash, the seven previously uncovered attacks, airborne recoil, knockdown, get-up and defeat now use the existing realistic textures. Authored clips still play for their original states. The substitute attacks reuse and retime jab poses; they are not seven newly authored animations. Reviewed [matched before/after captures](artifacts/red-cliffs/motion-style-final-comparison.png) from `ea9921e` and the new build.

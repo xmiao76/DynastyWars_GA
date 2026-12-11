@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { HEIGHT, WIDTH } from './fleet'
+import { chooseDeck, crossingPose, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
 import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
@@ -12,7 +12,10 @@ export function launch(parent: HTMLElement, port: StagePort) {
   class FleetScene extends Phaser.Scene {
     private texture!: Phaser.Textures.CanvasTexture
     private back = document.createElement('canvas')
+    private approach = document.createElement('canvas')
+    private seam = document.createElement('canvas')
     private deck = -1
+    private approachDeck = -1
     private last?: Run
     private tick = -1
     private fx: FX[] = []
@@ -29,7 +32,8 @@ export function launch(parent: HTMLElement, port: StagePort) {
     create() {
       if (Object.keys(REALISM_FILES).some(name => !this.textures.exists(`realism:${name}`)) ||
           DECK_PLATES.some((_, index) => !this.textures.exists(`deck:${index}`))) return
-      this.back.width=WIDTH*2; this.back.height=HEIGHT*2
+      for (const plate of [this.back, this.approach]) { plate.width=WIDTH*2; plate.height=HEIGHT*2 }
+      this.seam.width=TRAVEL_OVERLAP*2; this.seam.height=HEIGHT*2
       this.texture = this.textures.createCanvas('fleet-art', WIDTH*2, HEIGHT*2)!
       this.add.image(0,0,this.texture.key).setOrigin(0)
       this.draw(0); port.ready()
@@ -41,6 +45,62 @@ export function launch(parent: HTMLElement, port: StagePort) {
     private photo(name: keyof typeof REALISM_FILES) {
       return this.textures.get(`realism:${name}`).getSourceImage() as CanvasImageSource
     }
+    private paintPlate(target: HTMLCanvasElement, deck: number) {
+      const plate = DECK_PLATES[deck]
+      if (!plate) throw new RangeError(`Unknown deck plate: ${deck}`)
+      const ctx = target.getContext('2d')!
+      ctx.setTransform(2,0,0,2,0,0)
+      paintDeck(ctx,this.textures.get(`deck:${deck}`).getSourceImage() as CanvasImageSource,plate)
+    }
+    private joinPlates(deck: number) {
+      this.paintPlate(this.approach,deck)
+      const ctx = this.seam.getContext('2d')!
+      const w = this.seam.width, h = this.seam.height
+      ctx.clearRect(0,0,w,h)
+      ctx.drawImage(this.approach,0,0,w,h,0,0,w,h)
+      const mask = ctx.createLinearGradient(0,0,w,0)
+      mask.addColorStop(0,'#0000'); mask.addColorStop(1,'#000')
+      ctx.globalCompositeOperation = 'destination-in'
+      ctx.fillStyle = mask; ctx.fillRect(0,0,w,h)
+      ctx.globalCompositeOperation = 'source-over'
+      this.approachDeck = deck
+    }
+    private drawCrossing(c: CanvasRenderingContext2D, run: Run, travel: NonNullable<Run['travel']>, age: number) {
+      const next = run.deckIndex + 1
+      if (this.approachDeck !== next) this.joinPlates(next)
+      const {pan,x,y,motion} = crossingPose(travel)
+      const t = travel.ticks / TRAVEL_TICKS
+      c.drawImage(this.back,-pan,0,WIDTH,HEIGHT)
+      // The new deck scrolls in behind a feathered join instead of replacing
+      // the arena at the trigger. Ease out the join before locking the camera.
+      c.drawImage(this.approach,TRAVEL_OVERLAP*2,0,(WIDTH-TRAVEL_OVERLAP)*2,HEIGHT*2,
+        WIDTH-pan,0,WIDTH-TRAVEL_OVERLAP,HEIGHT)
+      c.globalAlpha = Math.min(1,pan / 55)
+      c.drawImage(this.seam,TRAVEL_SPAN-pan,0,TRAVEL_OVERLAP,HEIGHT)
+      c.globalAlpha = Math.max(0,(t-.82)/.18)
+      c.drawImage(this.approach,0,0,TRAVEL_OVERLAP*2,HEIGHT*2,TRAVEL_SPAN-pan,0,TRAVEL_OVERLAP,HEIGHT)
+      c.globalAlpha = 1
+      this.drawEmbers(c,age,pan)
+      const incoming = chooseDeck(next,run.mode,run.seed)
+      const hero = {...run.hero,x,y,motion,moving:true,face:1,dash:0,stun:0}
+      const items = [
+        ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x-pan,p.y,age)})),
+        ...incoming.props.map(([kind,px,py])=>({y:py,paint:()=>prop(c,kind,px+TRAVEL_SPAN-pan,py,age)})),
+        {y,paint:()=>paintHero(c,this.photo('atlas'),this.photo('walk'),hero)},
+      ].sort((a,b)=>a.y-b.y)
+      shadow(c,hero)
+      for (const item of items) item.paint()
+    }
+    private drawEmbers(c: CanvasRenderingContext2D, age: number, pan = 0) {
+      for (const e of this.embers) {
+        const x = ((e.x + age*(.23+e.d*.27) + 12*Math.sin(age*.017+e.x) - pan*(.12+e.d*.23)) % WIDTH + WIDTH) % WIDTH
+        const y = (e.y - age*(.28+e.d*.5) % 510+540) % 540
+        if (y > 461) continue
+        c.globalAlpha = (Math.sin(age*.04+e.x)+1)*.27+.13
+        oval(c,e.d>.7?'#ffe4a2':'#ff9c59',x,y,.65+e.s*1.55,.45+e.s*.77)
+      }
+      c.globalAlpha=1
+    }
     draw(time: number) {
       const run = port.current()
       if (run !== this.last) { this.last = run; this.fx = []; this.tick = -1 }
@@ -48,11 +108,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const c = this.texture.context
       if (this.deck !== deck) {
         this.deck = deck
-        const bg = this.back.getContext('2d')!
-        bg.setTransform(2,0,0,2,0,0)
-        const plate = DECK_PLATES[deck]
-        if (!plate) throw new RangeError(`Unknown deck plate: ${deck}`)
-        paintDeck(bg,this.textures.get(`deck:${deck}`).getSourceImage() as CanvasImageSource,plate)
+        this.paintPlate(this.back,deck)
         this.fx = []
       }
       if (run && run.tick !== this.tick) {
@@ -63,15 +119,14 @@ export function launch(parent: HTMLElement, port: StagePort) {
       this.fx = this.fx.filter(e => age-e.time < (e.text ? 105 : 19))
       const shake = this.fx.some(e => (e.kind==='heavy'||e.kind==='hazard') && age-e.time<7)
       c.setTransform(2,0,0,2,0,0)
+      if (run?.travel) {
+        this.drawCrossing(c,run,run.travel,age)
+        this.texture.refresh()
+        return
+      }
       c.drawImage(this.back,0,0,WIDTH,HEIGHT)
       if (shake) c.translate(Math.sin(age*3)*1.7,Math.sin(age*4)*.9)
-      for (const e of this.embers) {
-        const x = (e.x + age*(.23+e.d*.27) + 12*Math.sin(age*.017+e.x)) % WIDTH, y = (e.y - age*(.28+e.d*.5) % 510+540) % 540
-        if (y > 461) continue
-        c.globalAlpha = (Math.sin(age*.04+e.x)+1)*.27+.13
-        oval(c,e.d>.7?'#ffe4a2':'#ff9c59',x,y,.65+e.s*1.55,.45+e.s*.77)
-      }
-      c.globalAlpha=1
+      this.drawEmbers(c,age)
       if (!run) {
         // Use the same registered guard frame on the title and on the deck.
         c.save(); c.translate(-518,-324); c.scale(2.32,2.32)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Clock, Controls } from '../../src/red-cliffs/controls'
-import { chooseDeck, DECKS } from '../../src/red-cliffs/fleet'
+import { chooseDeck, crossingPose, DECKS, ENTRY_X, ENTRY_Y, TRAVEL_SPAN, TRAVEL_TICKS } from '../../src/red-cliffs/fleet'
 import { newStats, Records, score } from '../../src/red-cliffs/records'
 import { MOVES, Run } from '../../src/red-cliffs/run'
 
@@ -134,8 +134,32 @@ describe('route and records',()=>{
       expect(new Set(Array.from({length:64},(_,seed)=>JSON.stringify(chooseDeck(i,'remix',seed)))).size).toBe(2)
     }
   })
+  it('locks combat during a continuous crossing and opens the next checkpoint exactly once', () => {
+    const {r,h,f} = first(false)
+    r.go = true; h.x = 897; h.y = 455; h.hp = 112; f.hp = 0
+    r.stats.defeats = 95
+    r.step()
+    const travel = r.travel!
+    expect(travel).toBeDefined()
+    expect(crossingPose(travel)).toMatchObject({pan:0,x:897,y:455})
+    const age = r.age
+    const halfway = crossingPose({...travel,ticks:TRAVEL_TICKS/2})
+    expect(halfway.pan).toBe(TRAVEL_SPAN/2)
+    expect(halfway.x).toBeGreaterThan(ENTRY_X)
+    expect(crossingPose({...travel,ticks:TRAVEL_TICKS})).toMatchObject({pan:TRAVEL_SPAN,x:ENTRY_X,y:ENTRY_Y})
+    for (let tick=0; tick<TRAVEL_TICKS-1; tick++) r.step({...strike,x:-1})
+    expect(r.deckIndex).toBe(0); expect(r.age).toBe(age); expect(h.action).toBeUndefined()
+    r.step(strike)
+    expect(r.deckIndex).toBe(1); expect(r.travel).toBeUndefined(); expect(r.intro).toBeGreaterThan(0)
+    expect(r.hero).toMatchObject({x:ENTRY_X,y:ENTRY_Y,hp:112})
+    expect(r.stats).toMatchObject({ticks:1+TRAVEL_TICKS,defeats:95})
+    expect(r.enemies.map(f=>f.role)).toEqual(['spear','sword','spear'])
+    r.intro=0; r.step(); expect(r.hero.action).toBeUndefined()
+    r.stats.defeats+=95; r.status='defeat'; r.continue()
+    expect(r.stats.defeats).toBe(95); expect(r.deckIndex).toBe(1); expect(r.travel).toBeUndefined()
+  })
   it('latches both boss phases when one hit crosses both; resolves victory and clean-deck medal',()=>{
-    const r=new Run(); for(let i=0;i<5;i++){r.intro=0;r.go=true;r.hero.x=905;r.step()}
+    const r=new Run(); for(let i=0;i<5;i++){r.intro=0;r.go=true;r.hero.x=905;r.step();advance(r,TRAVEL_TICKS)}
     r.intro=0;const boss=r.enemies[0]!;boss.hp=260;boss.maxHp=425;boss.cd=900;boss.x=r.hero.x+65
     const old=MOVES.jab.damage
     try { MOVES.jab.damage=147;r.step(strike);advance(r,10) } finally { MOVES.jab.damage=old }
