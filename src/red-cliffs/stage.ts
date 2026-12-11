@@ -1,9 +1,9 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
-import { flame, gradient, line, oval, path, random, TAU } from './scenery'
+import { flame, line, oval, path, random, TAU } from './scenery'
 
 export type StagePort = { current: () => Run | undefined; update: (ms: number) => void; ready: () => void }
 type Particle = { x: number; y: number; d: number; s: number }
@@ -84,8 +84,8 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const incoming = chooseDeck(next,run.mode,run.seed)
       const hero = {...run.hero,x,y,motion,moving:true,face:1,dash:0,stun:0}
       const items = [
-        ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x-pan,p.y,age)})),
-        ...incoming.props.map(([kind,px,py])=>({y:py,paint:()=>prop(c,kind,px+TRAVEL_SPAN-pan,py,age)})),
+        ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x-pan,p.y,age)})),
+        ...incoming.props.map(([kind,px,py])=>({y:py,paint:()=>paintProp(c,this.photo('props'),kind,px+TRAVEL_SPAN-pan,py,age)})),
         {y,paint:()=>paintHero(c,this.photo('atlas'),this.photo('walk'),hero)},
       ].sort((a,b)=>a.y-b.y)
       shadow(c,hero)
@@ -180,7 +180,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (f.role === 'sword' && !held && paintSwordSweep(c,this.photo('swordSweep'),f)) return
         paintEnemy(c,this.photo(f.role),f,f.role,held)
       } })),
-        ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
+        ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
       for(const item of items) item.paint()
       for (const arrow of run.arrows) {
         line(c,'#cf7953aa',2,arrow.x-arrow.dir*28,arrow.y-51,arrow.x,arrow.y-51)
@@ -224,29 +224,4 @@ function newWindowHero() {
 function label(c: CanvasRenderingContext2D, text: string,x:number,y:number,color:string,size:number) {
   c.font=`700 ${size}px system-ui, "Cliffs CJK", sans-serif`; c.textAlign='center'; c.lineJoin='round'
   c.lineWidth=3; c.strokeStyle='#111822'; c.strokeText(text,x,y); c.fillStyle=color; c.fillText(text,x,y)
-}
-function prop(c: CanvasRenderingContext2D, kind: string,x:number,y:number,age:number) {
-  c.save(); c.translate(x,y)
-  oval(c,'#11171b99',0,0,kind==='crate'?27:20,6)
-  if (kind==='crate') {
-    path(c,gradient(c,-20,-43,19,-5,['#916844','#553526','#9f7046','#473026']),'M-23 -39 L-10 -48 H17 L25 -40 V-5 L14 0 H-23Z','#1b2227',1.5)
-    line(c,'#ce9d6666',2,-20,-35,18,-35,18,-6,-20,-6,-20,-35); line(c,'#bc8957',4,-18,-10,17,-34)
-    for(let i=0;i<5;i++)line(c,'#2c2426aa',1,-19,-32+i*6,17,-32+i*6)
-  } else if(kind==='barrel') {
-    path(c,gradient(c,-19,0,20,0,['#2f2226','#9b5f3a','#ad7348','#412a29']),'M-15 -42 Q0 -50 15 -42 Q23 -30 21 -16 Q19 -2 12 -1 H-13 Q-25 -9 -21 -29Z','#151b22',1.8)
-    oval(c,'#492d2b',0,-42,14,4)
-    for(let i=0;i<3;i++)line(c,'#28262e',3,-18,-35+i*13,-9,-32+i*13,10,-32+i*13,19,-36+i*13)
-    path(c,'#e7a265','M-7 -20 L0 -27 L8 -20 L1 -12Z','#552d2c'); line(c,'#87352a',1,0,-23,1,-17)
-  } else {
-    oval(c,'#e2b07545',0,-2,22+Math.sin(age*.07)*2,6)
-    oval(c,'#c99c68',0,-4,18,4.8); oval(c,'#51433d',0,-5,15,3.8)
-    if(kind==='bun') {
-      path(c,gradient(c,-10,-20,9,-5,['#fff1cf','#eec79a','#a76845']),'M-12 -7 Q-12 -14 -4 -17 L0 -20 Q5 -16 10 -15 Q16 -11 12 -6 Q2 -1 -12 -7Z','#714d3f')
-      line(c,'#fff2cb',1,-7,-14,-3,-11,-1,-16,4,-12,7,-15)
-    } else {
-      path(c,gradient(c,-12,-20,11,-5,['#efb05f','#aa612c','#753d2b']),'M-13 -7 Q-17 -16 -5 -21 Q7 -24 11 -15 L13 -9 Q7 -4 -13 -7Z','#583327')
-      line(c,'#ffe5b5',3,11,-13,17,-19,20,-18)
-    }
-  }
-  c.restore()
 }

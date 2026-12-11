@@ -17,6 +17,17 @@ test('all six deck plates display at their actual encounter positions', async ({
       images.add(new URL(response.url()).pathname.split('/').at(-1) ?? '')
     }
   })
+  await page.addInitScript(() => {
+    const props: number[] = []
+    Object.assign(window, { paintedProps: props })
+    const draw = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (image: CanvasImageSource, ...args: number[]) {
+      if (image instanceof HTMLImageElement && image.naturalWidth === 256 && image.naturalHeight === 224 && args.length === 8) {
+        props.push(args[0]! / 128 + 2 * args[1]! / 112)
+      }
+      Reflect.apply(draw, this, [image, ...args])
+    }
+  })
   await page.goto('/?verify=1')
   await page.waitForFunction(() => !!window.__redCliffsVerify)
   await page.getByRole('button', { name: /Enter the Fleet/ }).click()
@@ -50,6 +61,8 @@ test('all six deck plates display at their actual encounter positions', async ({
     await page.locator('.stage').screenshot({ path: info.outputPath(`deck-${index + 1}-${keys[index]}.png`) })
   }
   expect(samples.size).toBe(names.length)
-  for (const key of keys) expect(images.has(`${key}.webp`), key).toBe(true)
+  const slots = await page.evaluate(() => [...new Set((window as unknown as {paintedProps: number[]}).paintedProps)].sort())
+  expect(slots).toEqual([0, 1, 2, 3])
+  for (const key of [...keys, 'fleet-props']) expect(images.has(`${key}.webp`), key).toBe(true)
   expect(errors).toEqual([])
 })

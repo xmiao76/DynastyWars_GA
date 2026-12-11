@@ -16,7 +16,9 @@ import archerDeckUrl from './realism/archer-deck.webp?url'
 import burningDeckUrl from './realism/burning-deck.webp?url'
 import foredeckUrl from './realism/foredeck.webp?url'
 import commandDeckUrl from './realism/command-deck.webp?url'
+import propsUrl from './realism/fleet-props.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
+import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
 import { JUMP_SPEED, MOVES } from './run'
 import { oval } from './scenery'
@@ -31,7 +33,15 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
-  spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl }
+  spear: spearUrl, archer: archerUrl, brute: bruteUrl, boss: bossUrl, props: propsUrl }
+
+const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
+export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
+  const slot = propSlot[kind]
+  oval(c,'#0c1219aa',x,y,kind==='crate'?27:23,5)
+  if (kind === 'bun' || kind === 'chicken') oval(c,'#e2b07545',x,y-1,24+Math.sin(age*.07)*2,6)
+  c.drawImage(image,slot%2*128,Math.floor(slot/2)*112,128,112,x-32,y-53,64,56)
+}
 // Registered source rectangles: x/y origin relative to the feet, then display size.
 const enemyRect = {
   sword: [-35, -128, 86, 129],

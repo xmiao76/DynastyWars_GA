@@ -75,6 +75,10 @@ Grok Imagine Video 1.5 generated two four-second takes at 480p, 3:2; both decode
 
 The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each has a marked stance center and lowest boot, with one shared scale. This removes the clip's translation so game height is applied only once. Simulation jump velocity selects rise/fall poses; a nine-tick visual settle starts on landing and yields to movement or action. The pacing review shortened flight from about 41 to 35 ticks while keeping similar peak height. This covers the **neutral jump only**, not airborne attacks. The weapon and head stay in the chosen frames; the padded take produces a softer image than the grounded guard.
 
+### Fleet props
+
+The Grok subscription returned the crate, marked oil cask, steamed bun and roast chicken on one 1248×832 blue-screen sheet (`props-master.jpg`, SHA-256 `e0c736c2397ae18c5ee504bc2f738af3fb484fb011ffe6b0537b3ad9eee97cd1`). The pack checks the four silhouettes for edge clearance and registers each sprite at the deck-contact point in `fleet-props.webp`. The same art renders during combat and deck crossings. Pickup glows, positions and gameplay behavior are unchanged. [Matched application captures](../artifacts/red-cliffs/props-comparison.png).
+
 ## Reproduce the shipping files
 
 ```sh

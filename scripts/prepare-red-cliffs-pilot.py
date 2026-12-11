@@ -32,6 +32,7 @@ FILES = {
     'soldier-master.jpg': 'eedadfd31f395b483d86696d331661d0d98de300fde5f69a841753cbd94c0290',
     'guan-yu-reach-master.jpg': '543dfbbc49e090cbe42b116835657d417eeaf12af6fad2a474c0297998627dd6',
     'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
+    'props-master.jpg': 'e0c736c2397ae18c5ee504bc2f738af3fb484fb011ffe6b0537b3ad9eee97cd1',
 }
 
 DECKS = {
@@ -154,6 +155,29 @@ def pack_sword_rig(original, output):
     out.save(output / 'soldier-sweep.webp', lossless=True, method=6)
 
 
+def pack_props(sources, output):
+    # One 2x2 atlas; register each isolated silhouette at bottom center.
+    with Image.open(sources / 'props-master.jpg') as original:
+        if original.size != (1248, 832):
+            raise ValueError('Unexpected prop sheet dimensions')
+        sheet = matte(original)
+    atlas = Image.new('RGBA', (256, 224))
+    crops = ((0, 0, 624, 416), (624, 0, 1248, 416),
+             (0, 416, 624, 832), (624, 416, 1248, 832))
+    for slot, rect in enumerate(crops):
+        cell = sheet.crop(rect)
+        bounds = cell.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+        if not bounds or not (2 <= bounds[0] and 2 <= bounds[1] and
+                              bounds[2] <= cell.width - 2 and bounds[3] <= cell.height - 2):
+            raise ValueError(f'Prop {slot} touches the source cell edge: {bounds}')
+        cell = cell.crop(bounds)
+        targets = [(110, 100), (86, 100), (86, 58), (112, 69)]
+        cell.thumbnail(targets[slot], Image.Resampling.LANCZOS)
+        atlas.paste(cell, (slot % 2 * 128 + (128 - cell.width) // 2,
+                           slot // 2 * 112 + 106 - cell.height))
+    atlas.save(output / 'fleet-props.webp', lossless=True, method=6)
+
+
 def pack(sources, output):
     for name, sha in FILES.items():
         if hashlib.sha256((sources / name).read_bytes()).hexdigest() != sha:
@@ -188,6 +212,7 @@ def pack(sources, output):
     pack_walk(sources, output)
     pack_jump(sources, output)
     pack_cast(sources, output)
+    pack_props(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'
         if hashlib.sha256(source.read_bytes()).hexdigest() != sha:
