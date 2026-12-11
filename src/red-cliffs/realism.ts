@@ -243,13 +243,39 @@ export function bossChargeFrame({ name, t, second }: ChargeAction) {
   return elapsed < 4 ? 8 : elapsed < recovery * .69 ? 9 : elapsed < recovery * .86 ? 10 : 11
 }
 
-export function paintBossCharge(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+// Reuse registered Yu Jin keys, but give each pattern a different silhouette
+// at windup and impact. These are staged poses, not additional source footage.
+const bossPatterns = {
+  sabre:    { tell: [0, 1, 2, 3], active: [5, 6], recover: [8], angle: .12 },
+  backhand: { tell: [8, 7, 9, 10], active: [4, 1], recover: [10, 11], angle: -.13 },
+  volley:   { tell: [0, 1, 2, 2], active: [3], recover: [2, 1, 11], angle: 0 },
+  leap:     { tell: [0, 1, 3, 2], active: [8, 9], recover: [9, 10, 11], angle: .20 },
+  guard:    { tell: [0, 10, 9, 9], active: [6, 7], recover: [8, 10, 11], angle: -.06 },
+} as const
+
+type BossPattern = keyof typeof bossPatterns
+
+export function bossPatternPose(name: BossPattern, t: number) {
+  const { start, active, end } = MOVES[name]
+  const { tell, active: contact, recover, angle } = bossPatterns[name]
+  const select = (keys: readonly number[], progress: number) =>
+    keys[Math.max(0, Math.min(keys.length - 1, Math.floor(progress * keys.length)))]!
+  if (t < start) return { frame: select(tell, t / start), tilt: -angle * .24 * Math.max(0, t / start) }
+  if (t < start + active) return { frame: select(contact, (t - start) / active), tilt: angle }
+  const recovery = (t - start - active) / end
+  return { frame: select(recover, recovery), tilt: angle * Math.max(0, 1 - recovery * 2) }
+}
+
+export function paintBossAction(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
   const a = f.action
-  if (f.role !== 'boss' || (a?.name !== 'charge' && a?.name !== 'double') || f.dead || f.down || f.thrown) return false
-  const frame = bossChargeFrame({ name: a.name, t: a.t, second: a.second })
+  if (f.role !== 'boss' || !a || f.dead || f.down || f.thrown) return false
+  const pose = a.name === 'charge' || a.name === 'double'
+    ? { frame: bossChargeFrame({ name: a.name, t: a.t, second: a.second }), tilt: 0 }
+    : Object.hasOwn(bossPatterns, a.name) ? bossPatternPose(a.name as BossPattern, a.t) : undefined
+  if (!pose) return false
   const { cell: [w, h], pivot: [x, y], columns, scale } = charge
-  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
-  c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale); c.rotate(pose.tilt)
+  c.drawImage(image, pose.frame % columns * w, Math.floor(pose.frame / columns) * h, w, h, -x, -y, w, h)
   c.restore()
   return true
 }

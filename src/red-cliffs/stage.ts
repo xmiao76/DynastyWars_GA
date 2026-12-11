@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintBossCharge, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintArcherShot, paintBossAction, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -151,21 +151,22 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (a.t>=move.start) continue
         const y=a.lane, broad=a.name==='volley', ranged=!!move.ranged || a.name==='charge' || a.name==='double'
         const x = a.name==='leap'?a.x:f.x
-        const color = a.second ? '#ffce7c' : '#ff8868'
+        const color = a.second || a.name === 'guard' ? '#ffce7c' : a.name === 'volley' ? '#ffd0ad' : '#ff8868'
         const end = x + f.face * (ranged ? WIDTH : move.reach)
         c.globalAlpha=.4+.3*Math.sin(a.t*.14)
         if(broad) {
           c.fillStyle='#f6565048'; c.fillRect(43,y-move.lane,874,move.lane*2)
           line(c,color,1.7,43,y-move.lane,917,y-move.lane); line(c,color,1.7,43,y+move.lane,917,y+move.lane)
         } else if (a.name==='leap'||a.name==='guard') {
-          oval(c,'#ee5b4b55',x,y,76,move.lane)
+          oval(c,'#ee5b4b55',x,y,move.reach,move.lane)
           c.strokeStyle=color;c.lineWidth=2;c.stroke()
         } else {
           c.fillStyle='#f6565033'; c.fillRect(Math.min(x,end),y-move.lane,Math.abs(end-x),move.lane*2)
           line(c,color,a.name==='shot'?1.6:2,x,y,end,y)
         }
         c.globalAlpha=1
-        label(c,a.name==='double'&&a.second?'SECOND PASS':a.name==='shot'?'AIM':a.name==='guard'?'GUARD':a.name==='volley'?'VOLLEY':a.name==='leap'?'CLEAVE':'!',f.x,f.y-157,color,12)
+        const tell = a.name==='double'&&a.second?'SECOND PASS':a.name==='shot'?'AIM':a.name==='guard'?'GUARD BURST':a.name==='volley'?'ARROW VOLLEY':a.name==='leap'?'LEAPING CLEAVE':a.name==='sabre'?'SABRE':a.name==='backhand'?'BACKHAND':'!'
+        label(c,tell,Math.max(76,Math.min(WIDTH-76,f.x)),f.y-f.z-166,color,12)
       }
       const actors = [run.hero,...run.enemies].filter(f=>!f.entry&&f.dead<94).sort((a,b)=>a.y-b.y || a.id-b.id)
       for (const f of actors) shadow(c,f)
@@ -181,7 +182,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (f.role === 'spear' && !held && paintSpearThrust(c,this.photo('thrust'),f)) return
         if (f.role === 'archer' && !held && paintArcherShot(c,this.photo('shot'),f)) return
         if (f.role === 'brute' && paintBruteCrush(c,this.photo('crush'),f)) return
-        if (f.role === 'boss' && paintBossCharge(c,this.photo('charge'),f)) return
+        if (f.role === 'boss' && paintBossAction(c,this.photo('charge'),f)) return
         paintEnemy(c,this.photo(f.role),f,f.role,held)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)

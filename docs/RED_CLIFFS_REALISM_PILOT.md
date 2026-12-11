@@ -143,7 +143,8 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Archer shot | Twelve keyed video poses with planted-foot repair. Raise, hold, release, and lowering share a single anchor. |
 | Brute crush | Sixteen keyed video poses for the overhead swing, low follow-through and recovery. The blade was shortened on selected keys to better match the reference. |
 | Yu Jin charge and double charge | Twelve keyed poses for the windup, lane commit and recovery. Both passes use the same charge keys with the simulation’s facing reversal. |
-| Infantry and boss locomotion and reactions; Yu Jin sabre, volley, leap and guard | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
+| Yu Jin sabre, backhand, volley, leap and guard | Distinct windup, contact and recovery sequences assembled from registered charge-atlas poses. Their bespoke clips and the reinforcement flag gesture are still owed. [Matched Command Deck captures](../artifacts/red-cliffs/boss-tells-comparison.png). |
+| Infantry and boss locomotion and reactions | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
 
 ## Review
 

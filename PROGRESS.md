@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-10 — Issue #1: distinct Yu Jin attack tells
+
+- Added different windup, impact, and recovery poses for Yu Jin’s sabre, backhand, volley, leap and guard burst using the existing charge atlas. These are staged poses, not separate authored clips. Renamed the warning captions and aligned their placement with the airborne leap. No simulation timings or damage values changed. Reviewed [matched Command Deck captures](artifacts/red-cliffs/boss-tells-comparison.png) and verified the five distinct contact poses in the browser.
+- Typecheck, lint, 27 focused tests, 20 Chromium checks and three Firefox production smoke tests passed (ten development-only fixtures skipped in Chromium production). Legacy visual 5/5, legacy production 18/18, and the standalone build passed. No push or deployment.
+
 ### 2026-12-10 — Issue #1: Yu Jin charge and double charge
 
 - Added twelve registered keys for Yu Jin’s ready pose, charge tell, extended sabre, cape motion and recovery. The source take did not contain a convincing reverse sweep; it was repurposed for the charge. The simulation still owns the lane, translation, second-pass reversal and long recovery. Reviewed [matched Command Deck captures](artifacts/red-cliffs/charge-comparison.png). All 28 packaged files rebuilt byte-identically.
