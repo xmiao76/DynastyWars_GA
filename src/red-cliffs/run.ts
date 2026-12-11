@@ -39,6 +39,7 @@ export type Fighter = {
   landPose?: number; // render-only recovery countdown for a neutral jump
   pummelPose?: number; // render-only impulse; does not lock input
   throwFacing?: number; // preserve the flight orientation into landing
+  signalAge?: number; // visual flag cue on the one reinforcement spawn
 }
 export type Prop = { id: number; kind: PropKind; x: number; y: number; gone: boolean }
 export type Arrow = { x: number; y: number; dir: number; life: number }
@@ -162,7 +163,7 @@ export class Run {
       if (source) this.pressure++
       if (f.hp <= f.maxHp * .6 && this.phase < 2) {
         this.phase = 2; this.cue('phase',f,'FLAG SIGNAL · REINFORCEMENTS')
-        if (f.hp > 0) { this.reinforcement = true; this.spawn([['sword',893,444,44],['spear',865,448,64]]) }
+        if (f.hp > 0) { f.signalAge = this.age; this.reinforcement = true; this.spawn([['sword',893,444,44],['spear',865,448,64]]) }
       }
       if (f.hp <= f.maxHp * .3 && this.phase < 3) { this.phase = 3; this.cue('phase',f,'FINAL STAND · DOUBLE CHARGE') }
     }

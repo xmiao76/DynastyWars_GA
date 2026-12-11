@@ -18,7 +18,7 @@ test('the grip releases a moving Soldier on the same tick in both facings', asyn
       }
       if (image instanceof HTMLImageElement && image.naturalWidth === 2512 && image.naturalHeight === 864 &&
           args.length === 8 && args[0] === 0 && args[1] === 0) {
-        guardPaints.push(Math.sign(this.getTransform().a))
+        if (window.__redCliffsVerify?.read()?.hero.action?.release) guardPaints.push(Math.sign(this.getTransform().a))
       }
       Reflect.apply(original, this, [image, ...args])
     }
@@ -57,7 +57,10 @@ test('the grip releases a moving Soldier on the same tick in both facings', asyn
       const soldier = run.grip!
       run.freeze = 0
       run.step({ x: dir, y: 0, action: 'strike' })
-      port.drive(() => ({x:0,y:0}))
+      port.drive(r => {
+        if (!soldier.thrown && soldier.z === 0 && soldier.down) r.freeze = 2
+        return {x:0,y:0}
+      })
       return { held: !!run.grip, direction: soldier.thrown?.dir, lift: soldier.z, velocity: soldier.vx, marker: run.hero.action?.release }
     }, face)
     expect(released).toEqual({ held: false, direction: face, lift: 18, velocity: face * 12, marker: true })
@@ -69,11 +72,9 @@ test('the grip releases a moving Soldier on the same tick in both facings', asyn
     expect(before).toBeGreaterThan(0)
     expect(draws.slice(before)).toContain(face)
     expect(draws.every(direction => direction === face)).toBe(true)
-    await page.waitForFunction(dir => {
-      const action = window.__redCliffsVerify?.read()?.hero.action
-      const paints = (window as unknown as { guardPaints: number[] }).guardPaints
-      return action?.release === true && paints.at(-1) === dir
-    }, face)
+    // The paint observer records the release marker at draw time, so a slow
+    // screenshot cannot consume the entire recovery window before we check it.
+    await page.waitForFunction(dir => (window as unknown as { guardPaints: number[] }).guardPaints.includes(dir), face)
     await page.waitForFunction(() => {
       const soldier = window.__redCliffsVerify?.read()?.enemies[0]
       return soldier?.z === 0 && !soldier.thrown && soldier.down > 15

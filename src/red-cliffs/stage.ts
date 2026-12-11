@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintBossAction, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSoldierWalk, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintArcherShot, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSoldierWalk, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -202,7 +202,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (f.role === 'spear' && !held && paintSpearThrust(c,this.photo('thrust'),f)) return
         if (f.role === 'archer' && !held && paintArcherShot(c,this.photo('shot'),f)) return
         if (f.role === 'brute' && paintBruteCrush(c,this.photo('crush'),f)) return
-        if (f.role === 'boss' && paintBossAction(c,this.photo('charge'),f)) return
+        if (f.role === 'boss' && (paintBossAction(c,this.photo('charge'),f) || paintBossSignal(c,this.photo('signalPose'),this.photo('signalFlag'),f,run.age))) return
         paintEnemy(c,this.photo(f.role),f,f.role,held ? run.hero : undefined)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
@@ -258,7 +258,9 @@ export function launch(parent: HTMLElement, port: StagePort) {
     }
   }
   return new Phaser.Game({ type: Phaser.CANVAS, width:WIDTH*2,height:HEIGHT*2,parent,backgroundColor:'#151c24', scene:FleetScene,
-    fps:{ target:60 }, banner:false, audio:{ noAudio:true }, render:{ antialias:true, transparent:false } })
+    // Clock already bounds catch-up. Use raw elapsed time so a slower renderer
+    // does not silently slow fixed-tick combat via Phaser's delta smoothing.
+    fps:{ target:60, smoothStep:false }, banner:false, audio:{ noAudio:true }, render:{ antialias:true, transparent:false } })
 }
 
 function newWindowHero() {

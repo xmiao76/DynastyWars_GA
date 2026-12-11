@@ -30,6 +30,8 @@ import heavyUrl from './realism/guan-yu-heavy.webp?url'
 import heavyText from './realism/guan-yu-heavy.json?raw'
 import soldierWalkUrl from './realism/soldier-walk.webp?url'
 import soldierWalkText from './realism/soldier-walk.json?raw'
+import signalFlagUrl from './realism/signal-flag.webp?url'
+import signalPoseUrl from './realism/yu-jin-signal.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
 import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
@@ -46,7 +48,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
-  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl }
+  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
@@ -307,6 +309,20 @@ export function bossPatternPose(name: BossPattern, t: number) {
   if (t < start + active) return { frame: select(contact, (t - start) / active), tilt: angle }
   const recovery = (t - start - active) / end
   return { frame: select(recover, recovery), tilt: angle * Math.max(0, 1 - recovery * 2) }
+}
+
+export function paintBossSignal(c: CanvasRenderingContext2D, pose: CanvasImageSource, flag: CanvasImageSource, f: Fighter, age: number) {
+  // The signal is cosmetic: a committed move always keeps its own legible pose.
+  if (f.signalAge === undefined || f.action || f.dead || f.down || age - f.signalAge >= 38) return false
+  const elapsed = age - f.signalAge
+  const { cell: [w, h], pivot: [x, y], scale } = charge
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
+  c.drawImage(pose, -x, -y, w, h)
+  c.translate(135 - x, 34 - y)
+  c.rotate(.12 + .37 * Math.exp(-elapsed / 11) * Math.cos(elapsed * .24))
+  c.drawImage(flag, -5.4, -78, 88, 105)
+  c.restore()
+  return true
 }
 
 export function paintBossAction(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {

@@ -127,6 +127,10 @@ The Grok subscription returned the crate, marked oil cask, steamed bun and roast
 
 Grok Imagine Video 1.5 generated one four-second 480p, 3:2 take from `grok-jump-padded.webp`, a padded derivative of the immutable master. The brief called for one prop raise, a single downward flourish, and return, with no target and a fixed blue-screen camera. FFmpeg decoded 97 frames at 672×448 and 24 fps. The pack admits fifteen ordered keys with a fixed stance origin, matching the neutral jump scale. Frame 50 supplies first contact on the existing 12th attack tick. The source starts raising the blade again after frame 88, so that tail is excluded and the game returns to the regular guard. Source: `guan-yu-heavy-grok-1.mp4`, SHA-256 `0aeb861914cc2da8f27ddcea09596c5801616068b3c169acf662666acdfc7581`.
 
+### Yu Jin’s reinforcement pennant
+
+The Grok image subscription supplied a rope-bound crimson pennant on blue (`signal-flag-master.jpg`, SHA-256 `e18ca0a3da8cf64aa96222b2c7738fcef1e339d4a2211e94c528d843f7829452`). The pack keys the prop separately and masks the sabre out of an existing raised-arm pose. The renderer pivots the pole at the gauntlet for up to 38 simulation ticks after the existing reinforcement trigger. Attack poses take precedence. This is a staged signal gesture, not a new character video clip. [Matched Command Deck captures](../artifacts/red-cliffs/signal-comparison.png).
+
 ### Falling mast
 
 The Grok image subscription supplied the rope-bound timber (`mast-master.jpg`, SHA-256 `ca2acff74d3f80c2bd7b0b70bb79018ffb4ee27cdd2738ca3606a446ee1ca840`). The pack checks the keyed silhouette for edge clearance and trims it into `fallen-mast.webp`. The game renders the growing shadow, accelerates and rotates the timber for the final 22 warning ticks, then depth-sorts the settling wreck with the fighters. The original impact tick, damage, and lane are unchanged. [Matched Burning Deck captures](../artifacts/red-cliffs/mast-comparison.png).
@@ -156,7 +160,8 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Archer shot | Twelve keyed video poses with planted-foot repair. Raise, hold, release, and lowering share a single anchor. |
 | Brute crush | Sixteen keyed video poses for the overhead swing, low follow-through and recovery. The blade was shortened on selected keys to better match the reference. |
 | Yu Jin charge and double charge | Twelve keyed poses for the windup, lane commit and recovery. Both passes use the same charge keys with the simulation’s facing reversal. |
-| Yu Jin sabre, backhand, volley, leap and guard | Distinct windup, contact and recovery sequences assembled from registered charge-atlas poses. Their bespoke clips and the reinforcement flag gesture are still owed. [Matched Command Deck captures](../artifacts/red-cliffs/boss-tells-comparison.png). |
+| Yu Jin sabre, backhand, volley, leap and guard | Distinct windup, contact and recovery sequences assembled from registered charge-atlas poses. Bespoke clips are still owed. [Matched Command Deck captures](../artifacts/red-cliffs/boss-tells-comparison.png). |
+| Yu Jin reinforcement signal | A raised-arm charge key with the sabre masked out and a separately keyed crimson pennant registered to the gauntlet. The cue never replaces a committed attack pose. |
 | Spearman, Archer, Brute and Yu Jin locomotion; enemy reactions | Neutral cutouts with pose transforms. Dedicated motion remains open. |
 
 ## Review

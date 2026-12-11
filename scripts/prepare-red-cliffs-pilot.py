@@ -68,6 +68,7 @@ FILES = {
     'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
     'props-master.jpg': 'e0c736c2397ae18c5ee504bc2f738af3fb484fb011ffe6b0537b3ad9eee97cd1',
     'mast-master.jpg': 'ca2acff74d3f80c2bd7b0b70bb79018ffb4ee27cdd2738ca3606a446ee1ca840',
+    'signal-flag-master.jpg': 'e18ca0a3da8cf64aa96222b2c7738fcef1e339d4a2211e94c528d843f7829452',
 }
 
 DECKS = {
@@ -366,6 +367,26 @@ def pack_charge(sources, output):
     (output / 'yu-jin-charge.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
+def pack_signal(sources, output):
+    with Image.open(sources / 'signal-flag-master.jpg') as original:
+        flag = matte(original)
+    rect = (350, 48, 965, 783)
+    bounds = flag.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not bounds or not (rect[0] < bounds[0] and rect[1] < bounds[1] and bounds[2] < rect[2] and bounds[3] < rect[3]):
+        raise ValueError(f'Signal flag touches the registered crop: {bounds}')
+    flag.crop(rect).resize((246, 294), Image.Resampling.LANCZOS).save(output / 'signal-flag.webp', lossless=True, method=6)
+
+    # Isolate the raised-arm key and mask its sabre; keep the gauntlet and crest.
+    with Image.open(output / 'yu-jin-charge.webp') as original:
+        raised = original.crop((656, 0, 984, 224)).convert('RGBA')
+    alpha = raised.getchannel('A')
+    mask = ImageDraw.Draw(alpha)
+    mask.polygon([(118, 24), (129, 24), (129, 34), (118, 34)], fill=0)
+    mask.polygon([(143, 33), (202, 49), (202, 58), (169, 48), (155, 42), (142, 39)], fill=0)
+    raised.putalpha(alpha)
+    raised.save(output / 'yu-jin-signal.webp', lossless=True, method=6)
+
+
 def pack_props(sources, output):
     # One 2x2 atlas; register each isolated silhouette at bottom center.
     with Image.open(sources / 'props-master.jpg') as original:
@@ -439,6 +460,7 @@ def pack(sources, output):
     pack_shot(sources, output)
     pack_crush(sources, output)
     pack_charge(sources, output)
+    pack_signal(sources, output)
     pack_props(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'
