@@ -15,5 +15,6 @@ export default defineConfig({
   projects: [
     { name:'development', use:{ browserName:'chromium', baseURL:'http://localhost:5177' } },
     { name:'production', use:{ browserName:'chromium', baseURL:'http://localhost:4321' } },
+    { name:'production-firefox', testMatch:'**/shell.browser.ts', use:{ browserName:'firefox', baseURL:'http://localhost:4321' } },
   ],
 })

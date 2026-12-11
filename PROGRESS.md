@@ -4,6 +4,15 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-10 — Issue #1: Spearman signature thrust and second-browser smoke check
+
+- The Spearman now plants, thrusts, and retracts using twelve registered keys from a fully decoded Grok clip. The reach and active ticks are unchanged; the isolated live Gangplank fight verifies the same 12-HP damage and ordered windup, contact and recovery. Reviewed [matched in-game captures](artifacts/red-cliffs/spear-comparison.png). The Muse attempt timed out without a confirmed clip; provenance and the excluded frames are documented. All 22 packaged files rebuilt byte-identically.
+- Typecheck, lint, focused units **24/24**, standalone Chromium **16 passed / 6 intentional development-only production skips**, Firefox production **3/3**, legacy visual **5/5**, legacy production **18/18**, and the standalone build passed. No push or deployment.
+
+### 2026-12-10 — Issue #1: second desktop browser smoke check
+
+- Added a Firefox production project for the standalone shell. All three tests passed against `dist/red-cliffs`: title to real keyboard contact and pause/restart at 1280×800, mirrored walk playback, and Remix/mute persistence at 1024×768. The production app exposes no verification bridge in either browser. This is not a full Firefox route or a human acceptance playthrough. Captures are under `artifacts/red-cliffs/firefox/`.
+
 ### 2026-12-10 — Issue #1: realistic fleet pickups and breakables
 
 - Replaced the remaining drawn crate, oil cask, bun and roast chicken with four keyed textures from one reviewed Grok sheet. All four are bottom-registered in the same local atlas and render on their actual decks and during crossings. Pickup glows, positions, healing and breakable interactions are unchanged. Inspected [matched application captures](artifacts/red-cliffs/props-comparison.png); [source hash and reconstruction](docs/RED_CLIFFS_REALISM_PILOT.md#fleet-props).

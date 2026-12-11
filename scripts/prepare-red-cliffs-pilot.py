@@ -25,7 +25,13 @@ JUMP_KEYS = ((31, 312, 425), (34, 312, 425), (36, 315, 423),
              (38, 316, 395), (40, 317, 375), (42, 320, 369),
              (44, 326, 377), (46, 332, 399), (48, 337, 425),
              (52, 337, 425), (55, 336, 425), (61, 332, 421))
+# Decoded source frame, horizontal stance reference, and the boot ground line.
+# Preserve the step-out but remove the generated camera drift during the hold.
+THRUST_KEYS = ((5, 315, 362), (12, 315, 362), (17, 312, 362), (21, 307, 362),
+               (25, 299, 362), (28, 306, 362), (29, 301, 364), (37, 253, 364),
+               (71, 239, 364), (75, 267, 360), (85, 288, 362), (95, 313, 362))
 FILES = {
+    'spearman-thrust-grok.mp4': '690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069',
     'guan-yu-jump-grok-2.mp4': '21af5d17222176ac4bb22d39f687cbcc7901b9c73b5b60c892764f7ce8bb5bb8',
     'guan-yu-walk-grok-1.mp4': '8db5d4c3ba97d7a2cc90a3e0e60e421d11f1355f7533af70405edfed195b3fbc',
     'guan-yu-jab-grok.mp4': '41f48d9d294e3ae40f88ee247db062fe837a29382f9324c65eb41b47fdbc3fba',
@@ -155,6 +161,31 @@ def pack_sword_rig(original, output):
     out.save(output / 'soldier-sweep.webp', lossless=True, method=6)
 
 
+def pack_thrust(sources, output):
+    name = 'spearman-thrust-grok.mp4'
+    w, h, cols = 352, 186, 4
+    px, py = 150, 182
+    atlas = Image.new('RGBA', (w * cols, h * 3))
+    with tempfile.TemporaryDirectory(prefix='thrust-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        for slot, (frame, x, y) in enumerate(THRUST_KEYS):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                keyed = matte(decoded)
+            # The overshooting and doubled-tip frames (31–33) are omitted.
+            left, top = x - px * 2, y - py * 2
+            cell = keyed.crop((left, top, left + w * 2, top + h * 2))
+            bounds = cell.getchannel('A').point(lambda v: 255 if v > 165 else 0).getbbox()
+            if not bounds or not (2 <= bounds[0] and 2 <= bounds[1] and bounds[2] <= w * 2 - 2 and bounds[3] <= h * 2 - 2):
+                raise ValueError(f'Thrust frame {frame} touches the registered cell edge: {bounds}')
+            atlas.paste(cell.resize((w, h), Image.Resampling.LANCZOS),
+                        (slot % cols * w, slot // cols * h))
+    atlas.save(output / 'spearman-thrust.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': [frame for frame, _, _ in THRUST_KEYS], 'cell': [w, h], 'columns': cols,
+                'pivot': [px, py], 'sourceFps': 24, 'scale': .735, 'sourceSha256': FILES[name]}
+    (output / 'spearman-thrust.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
 def pack_props(sources, output):
     # One 2x2 atlas; register each isolated silhouette at bottom center.
     with Image.open(sources / 'props-master.jpg') as original:
@@ -212,6 +243,7 @@ def pack(sources, output):
     pack_walk(sources, output)
     pack_jump(sources, output)
     pack_cast(sources, output)
+    pack_thrust(sources, output)
     pack_props(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'

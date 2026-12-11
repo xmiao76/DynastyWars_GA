@@ -46,7 +46,7 @@ Two Grok subscription requests produced the remaining four enemy references, two
 | `spear-archer-master.jpg` | Slate lamellar spearman and russet bowman with quiver. | `99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25` |
 | `brute-yu-jin-master.jpg` | Heavy infantry in broad iron shoulder plates and Yu Jin with crested helmet and crimson cloak. | `0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff` |
 
-Distinct neutral portraits replace the stylized enemy bodies on every deck. Except for the Sword Soldier sweep below, enemy motion uses grounded pose transforms, not separate production walk, strike, or bow-draw animations. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
+Distinct neutral portraits replace the stylized enemy bodies on every deck. The Sword Soldier and Spearman have dedicated signature attacks below. Other enemy actions and locomotion use pose transforms rather than distinct walk, strike, or bow-draw footage. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
 
 ### Sword Soldier sweep
 
@@ -58,6 +58,15 @@ Two reference-driven Grok clips were downloaded and fully decoded at 97 frames e
 | `soldier-sweep-grok-2.mp4` | `18b87690248b6c46c56fbc0058b16b906564d5c1eabd50ac21b5969487862ee9` |
 
 The replacement uses a masked shoulder/arm/prop layer from the original still, rotated around one registered shoulder into eight textured poses. The blade remains one piece, and the feet and identity do not move. The first active tick selects the contact pose; later ticks move into follow-through and recovery. The original simulation is unchanged. This is a limited textured fallback, **not** recovered video motion.
+
+### Spearman thrust
+
+The Muse run `muse-mxigh3y0-b6runn` timed out without a retrievable result and was not resubmitted. Grok Imagine Video 1.5 returned a four-second 480p reference-driven clip; FFmpeg decoded 97 frames at 736×400. The padded input came from the immutable Spearman master. The brief requested a fixed camera, one level lunge and return to guard, with both spear ends visible. The central blue patch keys away with the surrounding background. Frames 31–33 were excluded because the weapon overshot the frame or left a second tip artifact. The atlas uses twelve uncut keys, compensating for camera drift to keep the ground anchor; full extension starts on the existing 36th attack tick and the selected recovery keys use actual later frames. The clip is not a replacement for locomotion or hit reactions.
+
+| Source | SHA-256 |
+| --- | --- |
+| `spearman-thrust-grok-ref.webp` | `cd85bb9704c5a73f7199cab9a4c6adbf40b9f7f50092226b54ec62b1d0dddf93` |
+| `spearman-thrust-grok.mp4` | `690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069` |
 
 ### Guan Yu grapple
 
@@ -99,7 +108,8 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Guan Yu grapple and throw release | Registered reach still, aligned to the held Soldier in both facings. The victim uses a transformed cutout. No dedicated pummel, release, or landing clip. |
 | Guan Yu combo follow-ups, dash, jump attacks, Dragon Cleave, knockdown, get-up and defeat | Always use realistic textures. Dash retimes the walk; strikes retime the jab with move-specific pose transforms; falls and get-up use the guard cutout. No dedicated clips for these actions yet. [Matched browser captures](../artifacts/red-cliffs/motion-style-final-comparison.png). |
 | Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
-| Sword Soldier locomotion and reactions; Spearman, Archer, Brute and Yu Jin locomotion, attacks and reactions | Neutral cutouts with pose transforms. Their dedicated animations are still owed. |
+| Spearman thrust | Twelve keyed video poses, including planted windup, extension and retraction. [Matched Gangplank captures](../artifacts/red-cliffs/spear-comparison.png). |
+| Infantry and boss locomotion and reactions; Archer, Brute and Yu Jin attacks | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
 
 ## Review
 

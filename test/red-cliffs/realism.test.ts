@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { jabFrame, jumpFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
+import { jabFrame, jumpFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
 import { JUMP_SPEED, MOVES, Run } from '../../src/red-cliffs/run'
 
 it('uses one registered contact frame throughout the jab active window', () => {
@@ -46,4 +46,14 @@ it('keeps the Soldier in windup until its active tick and recovers to neutral', 
   expect(swordSweepFrame(start + active - 1)).toBe(5)
   expect(swordSweepFrame(start + active)).toBe(6)
   expect(swordSweepFrame(start + active + end - 1)).toBe(7)
+})
+
+it('uses the planted, fully extended spear only during the active window', () => {
+  const { start, active, end } = MOVES.thrust
+  const frames = Array.from({ length: start + active + end }, (_, tick) => spearThrustFrame(tick))
+  expect([...new Set(frames)]).toEqual([0,1,2,3,4,5,6,7,8,9,10,11])
+  expect(frames[start - 1]).toBe(6)
+  expect(frames.slice(start, start + active)).toEqual(Array(active).fill(7))
+  expect(frames[start + active]).toBe(8)
+  expect(frames.at(-1)).toBe(11)
 })

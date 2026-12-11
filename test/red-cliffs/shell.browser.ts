@@ -37,11 +37,12 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
     // Phaser fetches image bytes through XHR before decoding a generated blob URL.
     if (response.ok() && response.headers()['content-type']?.startsWith('image/webp')) assets.add(new URL(response.url()).pathname)
   })
-  await page.goto(info.project.name==='production'?'/?verify=1':'/')
+  const production = info.project.name !== 'development'
+  await page.goto(production?'/?verify=1':'/')
   await expect(page.getByRole('heading', {name:/Red Cliffs Ablaze/i})).toBeVisible()
-  if (info.project.name==='production') expect(await page.evaluate(()=>('__redCliffsVerify' in window))).toBe(false)
+  if (production) expect(await page.evaluate(()=>('__redCliffsVerify' in window))).toBe(false)
   await page.locator('canvas').waitFor()
-  for (const name of ['guan-yu-jab', 'guan-yu-walk', 'guan-yu-jump', 'guan-yu-reach', 'soldier', 'soldier-sweep', 'spearman', 'archer', 'brute', 'yu-jin', 'fleet-props', 'prow']) {
+  for (const name of ['guan-yu-jab', 'guan-yu-walk', 'guan-yu-jump', 'guan-yu-reach', 'soldier', 'soldier-sweep', 'spearman', 'spearman-thrust', 'archer', 'brute', 'yu-jin', 'fleet-props', 'prow']) {
     expect([...assets].some(path => new RegExp(`/\\b${name}(?:-[^/]+)?\\.webp$`).test(path)), name).toBe(true)
   }
   await page.evaluate(async()=>{await document.fonts.load('19px "Cliffs CJK"','赤壁烽火');await document.fonts.ready})
