@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { archerShotFrame, bruteCrushFrame, jabFrame, jumpFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
+import { archerShotFrame, bossChargeFrame, bruteCrushFrame, jabFrame, jumpFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
 import { JUMP_SPEED, MOVES, Run } from '../../src/red-cliffs/run'
 
 it('uses one registered contact frame throughout the jab active window', () => {
@@ -75,4 +75,19 @@ it('uses the Brute contact pose at the active tick and progresses through recove
   expect(frames[start]).toBe(9)
   expect(frames[start + active]).toBe(11)
   expect(frames.at(-1)).toBe(15)
+})
+
+it('shares charge contact keys across both passes while holding the return tell and recovery', () => {
+  for (const [name, second] of [['charge', false], ['double', false], ['double', true]] as const) {
+    const { start, active, end } = MOVES[name]
+    const pose = (t: number) => bossChargeFrame({ name, second, t })
+    expect(pose(0)).toBe(0)
+    expect(pose(start - 1)).toBe(4)
+    expect(pose(start)).toBe(5)
+    expect(pose(start + active - 1)).toBe(8)
+    expect(pose(start + active + end + (second ? 45 : 0) - 1)).toBe(11)
+  }
+  expect(bossChargeFrame({ name: 'double', second: true, t: 13 })).toBe(0)
+  expect(bossChargeFrame({ name: 'double', second: false, t: 13 })).toBe(1)
+  expect(bossChargeFrame({ name: 'double', second: true, t: 112 })).toBe(9)
 })

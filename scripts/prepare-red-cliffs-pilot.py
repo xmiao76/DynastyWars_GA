@@ -42,7 +42,15 @@ CRUSH_KEYS = ((5, 302, 382), (10, 302, 382), (15, 302, 382), (21, 302, 382),
               (53, 323, 382, 444, 295, -.2), (65, 321, 382, 442, 296, -.2),
               (77, 321, 382, 438, 293, -.2), (85, 320, 382, 410, 275, -.2),
               (93, 316, 380), (97, 313, 380))
+# Yu Jin: planted ready, windup, prepared extension, four cape keys,
+# and return to guard. The clip does not contain a true reverse sweep.
+CHARGE_KEYS = ((97, 341, 394), (5, 320, 372), (9, 330, 380), (11, 342, 390),
+               (15, 350, 392, 474, 141), (16, 350, 398, 494, 128),
+               (21, 350, 398, 498, 113), (33, 350, 398, 494, 109),
+               (65, 350, 398, 494, 107), (73, 350, 398, 449, 173),
+               (77, 350, 394), (89, 342, 394))
 FILES = {
+    'yu-jin-sabre-grok.mp4': '03c7b54ef9ce15cbb5879dfa54cc7ccbec593601200dd3fae22f5dab4ab1c31e',
     'brute-crush-grok.mp4': 'c4f411cc25449aed55cda0aecbb422a4cfe7138ef7c187eb9d6eb70766f006c8',
     'archer-shot-grok-3.mp4': '4178dbcd537ef5fc06b3bd677e7c28b4dc0d359d506e74495e91673d2cc3fa30',
     'spearman-thrust-grok.mp4': '690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069',
@@ -264,6 +272,49 @@ def pack_crush(sources, output):
     (output / 'brute-crush.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
+def pack_charge(sources, output):
+    name = 'yu-jin-sabre-grok.mp4'
+    w, h, cols = 328, 224, 4
+    px, py = 157, 207
+    atlas = Image.new('RGBA', (w * cols, h * 3))
+    with tempfile.TemporaryDirectory(prefix='charge-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        with Image.open(Path(tmp) / '016.png') as decoded:
+            boots = np.asarray(matte(decoded))
+        for slot, (frame, x, y, *guard) in enumerate(CHARGE_KEYS):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                sprite = matte(decoded)
+            if 21 <= frame <= 65:
+                rgba = np.asarray(sprite).copy()
+                mix = np.clip((np.arange(400) - 372) / 14, 0, 1)[:, None, None]
+                rgba = (rgba * (1 - mix) + boots * mix).round().astype(np.uint8)
+                sprite = Image.fromarray(rgba)
+            if guard:
+                gx, gy = guard
+                # Only the isolated blade beyond the guard is compressed.
+                # Keep the hand, shoulder, and torso on the original layer.
+                row, col = np.ogrid[:sprite.height, :sprite.width]
+                mask = (col >= gx) & (abs(row - gy) < 105)
+                body = np.asarray(sprite).copy()
+                blade = body.copy()
+                blade[~mask, 3] = 0
+                body[mask, 3] = 0
+                short = Image.fromarray(blade).transform(sprite.size, Image.Transform.AFFINE,
+                    (2.5, 0, -gx * 1.5, 0, 1, 0), Image.Resampling.BICUBIC)
+                sprite = Image.alpha_composite(Image.fromarray(body), short)
+            left, top = x - px * 2, y - py * 2
+            cell = sprite.crop((left, top, left + w * 2, top + h * 2))
+            bounds = cell.getchannel('A').point(lambda v: 255 if v > 165 else 0).getbbox()
+            if not bounds or not (2 <= bounds[0] and 2 <= bounds[1] and bounds[2] <= w*2-2 and bounds[3] <= h*2-2):
+                raise ValueError(f'Charge frame {frame} touches the registered cell edge: {bounds}')
+            atlas.paste(cell.resize((w, h), Image.Resampling.LANCZOS), (slot % cols * w, slot // cols * h))
+    atlas.save(output / 'yu-jin-charge.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': [key[0] for key in CHARGE_KEYS], 'cell': [w, h], 'columns': cols,
+                'pivot': [px, py], 'sourceFps': 24, 'scale': .835, 'sourceSha256': FILES[name]}
+    (output / 'yu-jin-charge.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
 def pack_props(sources, output):
     # One 2x2 atlas; register each isolated silhouette at bottom center.
     with Image.open(sources / 'props-master.jpg') as original:
@@ -324,6 +375,7 @@ def pack(sources, output):
     pack_thrust(sources, output)
     pack_shot(sources, output)
     pack_crush(sources, output)
+    pack_charge(sources, output)
     pack_props(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'

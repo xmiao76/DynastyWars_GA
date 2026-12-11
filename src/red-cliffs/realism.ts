@@ -16,6 +16,8 @@ import bruteUrl from './realism/brute.webp?url'
 import crushUrl from './realism/brute-crush.webp?url'
 import crushText from './realism/brute-crush.json?raw'
 import bossUrl from './realism/yu-jin.webp?url'
+import chargeUrl from './realism/yu-jin-charge.webp?url'
+import chargeText from './realism/yu-jin-charge.json?raw'
 import deckUrl from './realism/prow.webp?url'
 import gangplankUrl from './realism/gangplank.webp?url'
 import archerDeckUrl from './realism/archer-deck.webp?url'
@@ -39,7 +41,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
-  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, props: propsUrl }
+  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
@@ -63,6 +65,7 @@ const jump = JSON.parse(jumpText) as Atlas
 const thrust = JSON.parse(thrustText) as Atlas
 const shot = JSON.parse(shotText) as Atlas
 const crush = JSON.parse(crushText) as Atlas
+const charge = JSON.parse(chargeText) as Atlas
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
 export const WALK_CYCLE_TICKS = walk.cycleTicks
@@ -217,6 +220,34 @@ export function paintBruteCrush(c: CanvasRenderingContext2D, image: CanvasImageS
   if (f.role !== 'brute' || f.action?.name !== 'crush' || f.down || f.dead || f.stun || f.thrown) return false
   const frame = bruteCrushFrame(f.action.t)
   const { cell: [w, h], pivot: [x, y], columns, scale } = crush
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
+  c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
+  c.restore()
+  return true
+}
+
+type ChargeAction = { name: 'charge' | 'double'; t: number; second: boolean }
+
+export function bossChargeFrame({ name, t, second }: ChargeAction) {
+  const { start, active, end } = MOVES[name]
+  if (t < start) {
+    // Settle into the new facing before winding up the return pass.
+    const turn = name === 'double' && second ? 8 : 0
+    const p = Math.max(0, (t - turn) / (start - turn))
+    return p < .25 ? 0 : p < .48 ? 1 : p < .67 ? 2 : p < .91 ? 3 : 4
+  }
+  if (t < start + active) return 5 + Math.min(3, Math.floor((t - start) * 4 / active))
+  const elapsed = t - start - active
+  const recovery = end + (name === 'double' && second ? 45 : 0)
+  // Cape settles early, then hold the exposed stance until the punish window closes.
+  return elapsed < 4 ? 8 : elapsed < recovery * .69 ? 9 : elapsed < recovery * .86 ? 10 : 11
+}
+
+export function paintBossCharge(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  const a = f.action
+  if (f.role !== 'boss' || (a?.name !== 'charge' && a?.name !== 'double') || f.dead || f.down || f.thrown) return false
+  const frame = bossChargeFrame({ name: a.name, t: a.t, second: a.second })
+  const { cell: [w, h], pivot: [x, y], columns, scale } = charge
   c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
   c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
   c.restore()

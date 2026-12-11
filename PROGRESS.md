@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-10 — Issue #1: Yu Jin charge and double charge
+
+- Added twelve registered keys for Yu Jin’s ready pose, charge tell, extended sabre, cape motion and recovery. The source take did not contain a convincing reverse sweep; it was repurposed for the charge. The simulation still owns the lane, translation, second-pass reversal and long recovery. Reviewed [matched Command Deck captures](artifacts/red-cliffs/charge-comparison.png). All 28 packaged files rebuilt byte-identically.
+- Typecheck, lint, 27 focused tests, 19 Chromium checks and three Firefox production smoke tests passed (nine development-only fixtures skipped in Chromium production). Legacy visual 5/5, legacy production 18/18, and the standalone build passed. The boss fixture verified both passes, the locked lane and a successful sidestep using movement input. No push or deployment.
+
 ### 2026-12-10 — Issue #1: Brute heavy swing
 
 - Added sixteen registered keys for the Brute’s overhead tell, impact, and recovery. Shortened the oversized blade on selected extension keys; the armor window, 20-HP damage, and knockback are unchanged. Reviewed [matched before/after captures](artifacts/red-cliffs/brute-comparison.png). All 26 packaged files reproduced byte-identically.
