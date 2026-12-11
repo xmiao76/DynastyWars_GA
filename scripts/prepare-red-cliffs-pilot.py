@@ -57,7 +57,12 @@ SPEARMAN_WALK_KEYS = ((42, 348, 368), (45, 347, 368), (48, 347, 368), (51, 342, 
                      (54, 347, 368), (57, 357, 364), (60, 357, 364), (63, 360, 362),
                      (66, 363, 362), (69, 358, 362), (72, 348, 364), (75, 357, 372),
                      (78, 366, 374), (81, 366, 372))
+ARCHER_WALK_KEYS = ((30, 374, 372), (32, 377, 372), (34, 376, 370), (36, 371, 370),
+                    (38, 367, 370), (40, 370, 370), (42, 374, 370), (44, 376, 370),
+                    (46, 374, 370), (48, 375, 370), (50, 373, 368), (52, 365, 368),
+                    (54, 363, 372), (56, 366, 372), (58, 370, 374), (60, 369, 372))
 FILES = {
+    'archer-walk-grok.mp4': 'c177581052901154a1204a4945dc72bead29b7d924b30ff19be3844a4bee4dc1',
     'spearman-walk-grok.mp4': '5bf22af04ed21c0429678f5083d3d09dd73f0cb839132a44847b6273ef4089db',
     'soldier-walk-grok-1.mp4': 'ec2d5e58f189c3cf76c5d0c1ea396fca0f0e7e5638d8dc8c5203da23fc568f62',
     'guan-yu-heavy-grok-1.mp4': '0aeb861914cc2da8f27ddcea09596c5801616068b3c169acf662666acdfc7581',
@@ -192,27 +197,29 @@ def pack_soldier_walk(sources, output):
     (output / 'soldier-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
-def pack_spearman_walk(sources, output):
-    name = 'spearman-walk-grok.mp4'
-    w, h, cols = 340, 382, 7
-    px, py = 174, 374
-    sheet = Image.new('RGBA', (w * cols, h * 2))
-    with tempfile.TemporaryDirectory(prefix='spearman-walk-', dir=sources) as tmp:
+def pack_registered_walk(sources, output, role, keys, cell, pivot, columns, scale, ticks):
+    asset = f'{role}-walk'
+    name = f'{asset}-grok.mp4'
+    w, h = cell
+    px, py = pivot
+    cols = columns
+    sheet = Image.new('RGBA', (w * cols, h * ((len(keys) + cols - 1) // cols)))
+    with tempfile.TemporaryDirectory(prefix=f'{asset}-', dir=sources) as tmp:
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
                         '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
-        for slot, (frame, x, y) in enumerate(SPEARMAN_WALK_KEYS):
+        for slot, (frame, x, y) in enumerate(keys):
             with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
                 keyed = matte(decoded)
             left, top = x - px, y - py
             bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
             if not bounds or not (left + 3 <= bounds[0] and top + 3 <= bounds[1] and
                                   bounds[2] <= left + w - 3 and bounds[3] <= top + h - 3):
-                raise ValueError(f'Spearman walk frame {frame} clips or cannot be registered: {bounds}')
+                raise ValueError(f'{asset} frame {frame} clips or cannot be registered: {bounds}')
             sheet.paste(keyed.crop((left, top, left + w, top + h)), (slot % cols * w, slot // cols * h))
-    sheet.save(output / 'spearman-walk.webp', lossless=True, method=6)
-    manifest = {'sourceFrames': [k[0] for k in SPEARMAN_WALK_KEYS], 'cell': [w, h], 'columns': cols,
-                'pivot': [px, py], 'sourceFps': 24, 'cycleTicks': 42, 'scale': .403, 'sourceSha256': FILES[name]}
-    (output / 'spearman-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    sheet.save(output / f'{asset}.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': [k[0] for k in keys], 'cell': [w, h], 'columns': cols,
+                'pivot': [px, py], 'sourceFps': 24, 'cycleTicks': ticks, 'scale': scale, 'sourceSha256': FILES[name]}
+    (output / f'{asset}.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
 def pack_cast(sources, output):
@@ -483,7 +490,8 @@ def pack(sources, output):
     pack_jump(sources, output)
     pack_heavy(sources, output)
     pack_soldier_walk(sources, output)
-    pack_spearman_walk(sources, output)
+    pack_registered_walk(sources, output, 'spearman', SPEARMAN_WALK_KEYS, (340, 382), (174, 374), 7, .403, 42)
+    pack_registered_walk(sources, output, 'archer', ARCHER_WALK_KEYS, (216, 348), (107, 337), 8, .403, 40)
     pack_cast(sources, output)
     pack_thrust(sources, output)
     pack_shot(sources, output)

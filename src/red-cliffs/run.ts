@@ -40,6 +40,7 @@ export type Fighter = {
   pummelPose?: number; // render-only impulse; does not lock input
   throwFacing?: number; // preserve the flight orientation into landing
   signalAge?: number; // visual flag cue on the one reinforcement spawn
+  backstep?: boolean; // reverse walk keys without changing the Archer's aim
 }
 export type Prop = { id: number; kind: PropKind; x: number; y: number; gone: boolean }
 export type Arrow = { x: number; y: number; dir: number; life: number }
@@ -361,6 +362,7 @@ export class Run {
       const speed = APPROACH_SPEED[f.role]
       const stride = Math.abs(dx) > ideal + 13 ? f.face * speed : f.role === 'archer' && Math.abs(dx) < ideal - 10 ? -f.face * speed : 0
       f.x += stride
+      if (f.role === 'archer') f.backstep = stride * f.face < 0
       f.y += clamp(dy,-speed*.69,speed*.69)
       f.moving = stride !== 0 || Math.abs(dy)>2
     }

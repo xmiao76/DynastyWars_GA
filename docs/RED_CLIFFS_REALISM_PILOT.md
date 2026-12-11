@@ -46,7 +46,7 @@ Two Grok subscription requests produced the remaining four enemy references, two
 | `spear-archer-master.jpg` | Slate lamellar spearman and russet bowman with quiver. | `99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25` |
 | `brute-yu-jin-master.jpg` | Heavy infantry in broad iron shoulder plates and Yu Jin with crested helmet and crimson cloak. | `0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff` |
 
-Distinct neutral portraits replace the stylized enemy bodies on every deck. The four regular enemy roles have dedicated signature attacks below. The Sword Soldier and Spearman have video-derived walk cycles; the Archer, Brute, and Yu Jin still use transformed cutouts for locomotion. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
+Distinct neutral portraits replace the stylized enemy bodies on every deck. The four regular enemy roles have dedicated signature attacks below. The Sword Soldier, Spearman, and Archer have video-derived walk cycles. The Brute and Yu Jin still use transformed cutouts for locomotion. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
 
 ### Sword Soldier walk
 
@@ -75,6 +75,10 @@ The Muse run `muse-mxigh3y0-b6runn` timed out without a retrievable result and w
 | --- | --- |
 | `spearman-thrust-grok-ref.webp` | `cd85bb9704c5a73f7199cab9a4c6adbf40b9f7f50092226b54ec62b1d0dddf93` |
 | `spearman-thrust-grok.mp4` | `690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069` |
+
+### Archer walk and retreat
+
+Grok Imagine Video 1.5 returned a four-second, 480p walk from `archer-walk-padded.webp` (`9890b907f9861ba396d3c366af3ebc7d8a3690520d8865ef9318143d3d2c5f06`), a padded derivative of the shot reference. The initial upload using the old reference was rejected before generation. FFmpeg decoded 97 frames at 736×400 and 24 fps. Sixteen keys from frames 30–60 use a common scale and a registered waist and boot line. Frame 61 was the closest lower-body match to frame 30 near the loop seam and is not stored twice. The renderer reverses the same keys on retreat without reversing the Archer’s aim; this is not separately authored backward footage. The existing shot atlas takes over at windup. Source: `archer-walk-grok.mp4`, SHA-256 `c177581052901154a1204a4945dc72bead29b7d924b30ff19be3844a4bee4dc1`. [Matched Archer Deck captures](../artifacts/red-cliffs/archer-walk-comparison.png).
 
 ### Archer shot
 
@@ -145,7 +149,7 @@ The Grok image subscription supplied the rope-bound timber (`mast-master.jpg`, S
 python scripts/prepare-red-cliffs-pilot.py artifacts/red-cliffs/realism-pilot
 ```
 
-The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, blue-difference alpha matte, edge despill and one common crop and origin. It admits source frames 20, 26, 29, 31, 33, 35, 36 and 37 (one-based, decoded presentation order). Frame 38 touches the right source edge and is not in the atlas. Startup is a selection of video frames, the first active simulation tick displays the maximum **uncut** extension, and recovery reverses the same span; this is not a claim that the model returned to guard. The portrait and opening neutral pose use the same registered jab atlas frame. The walk is a separate 16-key atlas using decoded source frames 25–55 on alternate frames, in chronological order. Frame 57, excluded from the loop, matches frame 25 much more closely than frame 27 does: at the shared origin, normalized soft-mask difference is 4.7% versus 17.9% for the next selected key. The loop has a 30-simulation-tick period (retimed from 36 in the pacing review); it advances with the existing movement counter and maintains one scale and pivot rather than individually fitting poses. The left-facing walk mirrors the same atlas. Foot sliding was not metrically accepted at production player speed. Beyond Guan Yu, the Sword Soldier, and the Spearman, locomotion still uses transformed cutouts. The processed WebPs are all that the game ships.
+The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, blue-difference alpha matte, edge despill and one common crop and origin. It admits source frames 20, 26, 29, 31, 33, 35, 36 and 37 (one-based, decoded presentation order). Frame 38 touches the right source edge and is not in the atlas. Startup is a selection of video frames, the first active simulation tick displays the maximum **uncut** extension, and recovery reverses the same span; this is not a claim that the model returned to guard. The portrait and opening neutral pose use the same registered jab atlas frame. The walk is a separate 16-key atlas using decoded source frames 25–55 on alternate frames, in chronological order. Frame 57, excluded from the loop, matches frame 25 much more closely than frame 27 does: at the shared origin, normalized soft-mask difference is 4.7% versus 17.9% for the next selected key. The loop has a 30-simulation-tick period (retimed from 36 in the pacing review); it advances with the existing movement counter and maintains one scale and pivot rather than individually fitting poses. The left-facing walk mirrors the same atlas. Foot sliding was not metrically accepted at production player speed. The Brute and Yu Jin still use transformed cutouts for locomotion. The processed WebPs are all that the game ships.
 
 ## Motion status
 
@@ -161,12 +165,12 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Guan Yu slash, rising slash, dash, jump attacks, Dragon Cleave, knockdown, get-up and defeat | Always use realistic textures. Dash retimes the walk; strikes retime the jab with move-specific pose transforms; falls and get-up use the guard cutout. No dedicated clips for these actions yet. [Matched browser captures](../artifacts/red-cliffs/motion-style-final-comparison.png). |
 | Sword Soldier walk and attack | Fourteen extracted walk poses on a shared ground origin. The sweep uses eight textured fallback poses, tested from windup through recovery in development and production. |
 | Spearman walk and thrust | Fourteen walk keys, plus twelve thrust keys for planted windup, extension and retraction. [Matched walk captures](../artifacts/red-cliffs/spear-walk-comparison.png) and [thrust captures](../artifacts/red-cliffs/spear-comparison.png). |
-| Archer shot | Twelve keyed video poses with planted-foot repair. Raise, hold, release, and lowering share a single anchor. |
+| Archer walk, retreat, and shot | Sixteen walk keys, played in reverse on retreat while keeping aim facing the player. The shot uses twelve keys with a planted-foot repair; raise, hold, release, and lowering share a single anchor. |
 | Brute crush | Sixteen keyed video poses for the overhead swing, low follow-through and recovery. The blade was shortened on selected keys to better match the reference. |
 | Yu Jin charge and double charge | Twelve keyed poses for the windup, lane commit and recovery. Both passes use the same charge keys with the simulation’s facing reversal. |
 | Yu Jin sabre, backhand, volley, leap and guard | Distinct windup, contact and recovery sequences assembled from registered charge-atlas poses. Bespoke clips are still owed. [Matched Command Deck captures](../artifacts/red-cliffs/boss-tells-comparison.png). |
 | Yu Jin reinforcement signal | A raised-arm charge key with the sabre masked out and a separately keyed crimson pennant registered to the gauntlet. The cue never replaces a committed attack pose. |
-| Archer, Brute and Yu Jin locomotion; enemy reactions | Neutral cutouts with pose transforms. Dedicated motion remains open. |
+| Brute and Yu Jin locomotion; enemy reactions | Neutral cutouts with pose transforms. Dedicated motion remains open. |
 
 ## Review
 
