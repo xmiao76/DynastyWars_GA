@@ -61,6 +61,7 @@ FILES = {
     'guan-yu-reach-master.jpg': '543dfbbc49e090cbe42b116835657d417eeaf12af6fad2a474c0297998627dd6',
     'prow-master.jpg': '426b4b01c64f73a12248984afd97e0233bf47690ee679aefbb36579171492cfb',
     'props-master.jpg': 'e0c736c2397ae18c5ee504bc2f738af3fb484fb011ffe6b0537b3ad9eee97cd1',
+    'mast-master.jpg': 'ca2acff74d3f80c2bd7b0b70bb79018ffb4ee27cdd2738ca3606a446ee1ca840',
 }
 
 DECKS = {
@@ -336,6 +337,16 @@ def pack_props(sources, output):
         atlas.paste(cell, (slot % 2 * 128 + (128 - cell.width) // 2,
                            slot // 2 * 112 + 106 - cell.height))
     atlas.save(output / 'fleet-props.webp', lossless=True, method=6)
+    with Image.open(sources / 'mast-master.jpg') as original:
+        timber = matte(original)
+    bounds = timber.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not bounds or min(bounds[0], bounds[1], timber.width - bounds[2], timber.height - bounds[3]) < 3:
+        raise ValueError(f'Mast silhouette touches the source edge: {bounds}')
+    timber = timber.crop(bounds)
+    timber.thumbnail((436, 90), Image.Resampling.LANCZOS)
+    mast = Image.new('RGBA', (440, 94))
+    mast.paste(timber, ((mast.width - timber.width) // 2, (mast.height - timber.height) // 2))
+    mast.save(output / 'fallen-mast.webp', lossless=True, method=6)
 
 
 def pack(sources, output):

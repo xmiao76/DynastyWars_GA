@@ -91,6 +91,11 @@ export function launch(parent: HTMLElement, port: StagePort) {
       shadow(c,hero)
       for (const item of items) item.paint()
     }
+    private drawMast(c: CanvasRenderingContext2D, y: number, angle: number) {
+      c.save(); c.translate(MAST.x,y); c.rotate(angle)
+      c.drawImage(this.photo('mast'),-MAST.w/2,-19,MAST.w,38)
+      c.restore()
+    }
     private drawEmbers(c: CanvasRenderingContext2D, age: number, pan = 0) {
       for (const e of this.embers) {
         const x = ((e.x + age*(.23+e.d*.27) + 12*Math.sin(age*.017+e.x) - pan*(.12+e.d*.23)) % WIDTH + WIDTH) % WIDTH
@@ -138,12 +143,14 @@ export function launch(parent: HTMLElement, port: StagePort) {
           oval(c,'#752d1d99',tile.x,tile.y,42,14)
           for (let i=0;i<7;i++) flame(c,tile.x-32+i*11,tile.y,16+8*Math.sin(i*2+age*.078),'#fda141',i+age*.065)
         }
-        if(run.age>=MAST.warn && run.age<MAST.fall) {
-          const progress=(run.age-MAST.warn)/(MAST.fall-MAST.warn)
-          c.fillStyle='#2a151bd9'; c.fillRect(MAST.x-MAST.w/2,MAST.y-MAST.lane,MAST.w,MAST.lane*2)
-          c.fillStyle='#ab372e94'; c.fillRect(MAST.x-MAST.w/2,MAST.y-MAST.lane,MAST.w*progress,MAST.lane*2)
-          c.strokeStyle='#ffb270'; c.lineWidth=1.75;c.strokeRect(MAST.x-MAST.w/2,MAST.y-MAST.lane,MAST.w,MAST.lane*2)
-        } else if (run.age>=MAST.fall) line(c,'#27212a',9,MAST.x-94,MAST.y-11,MAST.x+91,MAST.y+6)
+        if (run.age >= MAST.warn && run.age < MAST.fall) {
+          const p = (run.age - MAST.warn) / (MAST.fall - MAST.warn)
+          const left = MAST.x - MAST.w / 2, top = MAST.y - MAST.lane
+          c.fillStyle = '#241517d9'; c.fillRect(left,top,MAST.w,MAST.lane*2)
+          oval(c,`rgba(3,4,8,${.22+.69*p})`,left+MAST.w*(.32+.18*p),MAST.y,30+62*p,7+10*p)
+          c.strokeStyle = '#ffb270'; c.lineWidth = 1.75; c.strokeRect(left,top,MAST.w,MAST.lane*2)
+          line(c,'#ffd39a',2,left,top+MAST.lane*2,left+MAST.w*p,top+MAST.lane*2)
+        } else if (run.age >= MAST.fall) oval(c,'#120c1199',MAST.x,MAST.y,MAST.w/2,13)
       }
       for (const f of run.enemies) {
         if (f.entry || !f.action) continue
@@ -186,7 +193,21 @@ export function launch(parent: HTMLElement, port: StagePort) {
         paintEnemy(c,this.photo(f.role),f,f.role,held)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
+      if (deck === 3 && run.age >= MAST.fall) {
+        const p = Math.min(1, (run.age - MAST.fall) / (MAST.end - MAST.fall))
+        const bounce = Math.abs(Math.sin(p * TAU)) * (1 - p)
+        items.push({y:MAST.y,paint:()=>this.drawMast(c,MAST.y-8-8*bounce,.1+.08*bounce)})
+        items.sort((a,b)=>a.y-b.y)
+      }
       for(const item of items) item.paint()
+      if (deck === 3 && run.age >= MAST.fall - 22 && run.age < MAST.fall) {
+        // Draw the falling timber over the actors before it reaches the deck.
+        const p = (run.age - (MAST.fall - 22)) / 22
+        c.save()
+        c.globalAlpha = Math.min(1, p * 5)
+        this.drawMast(c, MAST.y - 8 - 320 * (1 - p * p), .1 - .73 * (1 - p))
+        c.restore()
+      }
       for (const arrow of run.arrows) {
         // The simulation tracks the arrow in its ground lane. Draw it at the
         // bow hand's height and clear the bow on the first painted tick.

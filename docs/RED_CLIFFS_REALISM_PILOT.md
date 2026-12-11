@@ -119,6 +119,10 @@ The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each ha
 
 The Grok subscription returned the crate, marked oil cask, steamed bun and roast chicken on one 1248×832 blue-screen sheet (`props-master.jpg`, SHA-256 `e0c736c2397ae18c5ee504bc2f738af3fb484fb011ffe6b0537b3ad9eee97cd1`). The pack checks the four silhouettes for edge clearance and registers each sprite at the deck-contact point in `fleet-props.webp`. The same art renders during combat and deck crossings. Pickup glows, positions and gameplay behavior are unchanged. [Matched application captures](../artifacts/red-cliffs/props-comparison.png).
 
+### Falling mast
+
+The Grok image subscription supplied the rope-bound timber (`mast-master.jpg`, SHA-256 `ca2acff74d3f80c2bd7b0b70bb79018ffb4ee27cdd2738ca3606a446ee1ca840`). The pack checks the keyed silhouette for edge clearance and trims it into `fallen-mast.webp`. The game renders the growing shadow, accelerates and rotates the timber for the final 22 warning ticks, then depth-sorts the settling wreck with the fighters. The original impact tick, damage, and lane are unchanged. [Matched Burning Deck captures](../artifacts/red-cliffs/mast-comparison.png).
+
 ## Reproduce the shipping files
 
 ```sh
