@@ -30,6 +30,8 @@ import heavyUrl from './realism/guan-yu-heavy.webp?url'
 import heavyText from './realism/guan-yu-heavy.json?raw'
 import soldierWalkUrl from './realism/soldier-walk.webp?url'
 import soldierWalkText from './realism/soldier-walk.json?raw'
+import spearWalkUrl from './realism/spearman-walk.webp?url'
+import spearWalkText from './realism/spearman-walk.json?raw'
 import signalFlagUrl from './realism/signal-flag.webp?url'
 import signalPoseUrl from './realism/yu-jin-signal.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
@@ -48,7 +50,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
-  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
+  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
@@ -74,7 +76,11 @@ const shot = JSON.parse(shotText) as Atlas
 const crush = JSON.parse(crushText) as Atlas
 const charge = JSON.parse(chargeText) as Atlas
 const heavy = JSON.parse(heavyText) as Atlas
-const soldierWalk = JSON.parse(soldierWalkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
+type WalkAtlas = Atlas & { cycleTicks: number; sourceFrames: number[] }
+const infantryWalk = {
+  sword: JSON.parse(soldierWalkText) as WalkAtlas,
+  spear: JSON.parse(spearWalkText) as WalkAtlas,
+}
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
 export const WALK_CYCLE_TICKS = walk.cycleTicks
@@ -188,14 +194,10 @@ export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSour
   return true
 }
 
-export function soldierWalkFrame(motion: number) {
-  return Math.floor((Math.max(0, motion - 1) % soldierWalk.cycleTicks) * soldierWalk.sourceFrames.length / soldierWalk.cycleTicks)
-}
-
-export function paintSoldierWalk(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
-  if (!f.moving || f.action || f.stun || f.down || f.dead || f.thrown || f.z) return false
-  const frame = soldierWalkFrame(f.motion)
-  const {cell:[w,h],pivot:[x,y],columns,scale} = soldierWalk
+export function paintInfantryWalk(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if ((f.role !== 'sword' && f.role !== 'spear') || !f.moving || f.action || f.stun || f.down || f.dead || f.thrown || f.z) return false
+  const {cell:[w,h],pivot:[x,y],columns,scale,cycleTicks,sourceFrames} = infantryWalk[f.role]
+  const frame = Math.floor((Math.max(0, f.motion - 1) % cycleTicks) * sourceFrames.length / cycleTicks)
   c.save(); c.translate(f.x,f.y); c.scale(f.face*scale,scale)
   c.drawImage(image,frame%columns*w,Math.floor(frame/columns)*h,w,h,-x,-y,w,h)
   c.restore()

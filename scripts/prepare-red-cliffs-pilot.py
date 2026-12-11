@@ -53,7 +53,12 @@ CHARGE_KEYS = ((97, 341, 394), (5, 320, 372), (9, 330, 380), (11, 342, 390),
 # usable part of the return (the take raises the blade again after key 88).
 HEAVY_KEYS = (2, 7, 12, 21, 40, 44, 46, 48, 50, 52, 56, 76, 82, 85, 88)
 SOLDIER_WALK_KEYS = tuple(range(29, 57, 2))
+SPEARMAN_WALK_KEYS = ((42, 348, 368), (45, 347, 368), (48, 347, 368), (51, 342, 366),
+                     (54, 347, 368), (57, 357, 364), (60, 357, 364), (63, 360, 362),
+                     (66, 363, 362), (69, 358, 362), (72, 348, 364), (75, 357, 372),
+                     (78, 366, 374), (81, 366, 372))
 FILES = {
+    'spearman-walk-grok.mp4': '5bf22af04ed21c0429678f5083d3d09dd73f0cb839132a44847b6273ef4089db',
     'soldier-walk-grok-1.mp4': 'ec2d5e58f189c3cf76c5d0c1ea396fca0f0e7e5638d8dc8c5203da23fc568f62',
     'guan-yu-heavy-grok-1.mp4': '0aeb861914cc2da8f27ddcea09596c5801616068b3c169acf662666acdfc7581',
     'yu-jin-sabre-grok.mp4': '03c7b54ef9ce15cbb5879dfa54cc7ccbec593601200dd3fae22f5dab4ab1c31e',
@@ -185,6 +190,29 @@ def pack_soldier_walk(sources, output):
     manifest = {'sourceFrames': list(SOLDIER_WALK_KEYS), 'cell': [w, h], 'columns': cols, 'pivot': [115, 400],
                 'sourceFps': 24, 'cycleTicks': 36, 'scale': .334, 'sourceSha256': FILES[name]}
     (output / 'soldier-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
+def pack_spearman_walk(sources, output):
+    name = 'spearman-walk-grok.mp4'
+    w, h, cols = 340, 382, 7
+    px, py = 174, 374
+    sheet = Image.new('RGBA', (w * cols, h * 2))
+    with tempfile.TemporaryDirectory(prefix='spearman-walk-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        for slot, (frame, x, y) in enumerate(SPEARMAN_WALK_KEYS):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                keyed = matte(decoded)
+            left, top = x - px, y - py
+            bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
+            if not bounds or not (left + 3 <= bounds[0] and top + 3 <= bounds[1] and
+                                  bounds[2] <= left + w - 3 and bounds[3] <= top + h - 3):
+                raise ValueError(f'Spearman walk frame {frame} clips or cannot be registered: {bounds}')
+            sheet.paste(keyed.crop((left, top, left + w, top + h)), (slot % cols * w, slot // cols * h))
+    sheet.save(output / 'spearman-walk.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': [k[0] for k in SPEARMAN_WALK_KEYS], 'cell': [w, h], 'columns': cols,
+                'pivot': [px, py], 'sourceFps': 24, 'cycleTicks': 42, 'scale': .403, 'sourceSha256': FILES[name]}
+    (output / 'spearman-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
 def pack_cast(sources, output):
@@ -455,6 +483,7 @@ def pack(sources, output):
     pack_jump(sources, output)
     pack_heavy(sources, output)
     pack_soldier_walk(sources, output)
+    pack_spearman_walk(sources, output)
     pack_cast(sources, output)
     pack_thrust(sources, output)
     pack_shot(sources, output)
