@@ -28,6 +28,8 @@ import propsUrl from './realism/fleet-props.webp?url'
 import mastUrl from './realism/fallen-mast.webp?url'
 import heavyUrl from './realism/guan-yu-heavy.webp?url'
 import heavyText from './realism/guan-yu-heavy.json?raw'
+import soldierWalkUrl from './realism/soldier-walk.webp?url'
+import soldierWalkText from './realism/soldier-walk.json?raw'
 import { WIDTH, HEIGHT } from './fleet'
 import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
@@ -43,7 +45,7 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
   spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
@@ -70,6 +72,7 @@ const shot = JSON.parse(shotText) as Atlas
 const crush = JSON.parse(crushText) as Atlas
 const charge = JSON.parse(chargeText) as Atlas
 const heavy = JSON.parse(heavyText) as Atlas
+const soldierWalk = JSON.parse(soldierWalkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
 export const WALK_CYCLE_TICKS = walk.cycleTicks
@@ -179,6 +182,20 @@ export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSour
   c.save(); c.translate(hero.x, hero.y - hero.z); c.scale(hero.face, 1)
   c.transform(1, 0, lean, 1 - .032 * push, 0, 0)
   c.drawImage(image, -155 * reachScale, -400 * reachScale, 410 * reachScale, 408 * reachScale)
+  c.restore()
+  return true
+}
+
+export function soldierWalkFrame(motion: number) {
+  return Math.floor((Math.max(0, motion - 1) % soldierWalk.cycleTicks) * soldierWalk.sourceFrames.length / soldierWalk.cycleTicks)
+}
+
+export function paintSoldierWalk(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (!f.moving || f.action || f.stun || f.down || f.dead || f.thrown || f.z) return false
+  const frame = soldierWalkFrame(f.motion)
+  const {cell:[w,h],pivot:[x,y],columns,scale} = soldierWalk
+  c.save(); c.translate(f.x,f.y); c.scale(f.face*scale,scale)
+  c.drawImage(image,frame%columns*w,Math.floor(frame/columns)*h,w,h,-x,-y,w,h)
   c.restore()
   return true
 }

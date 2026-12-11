@@ -27,7 +27,9 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
       if (image instanceof HTMLImageElement) {
         const m = this.getTransform()
         if (image.naturalWidth === 2512 && args.length === 8) position.hero = m.e / 2
-        if (image.naturalWidth === 274 && image.naturalHeight === 410 && args.length === 4) position.soldier = m.e / 2
+        const soldierIdle = image.naturalWidth === 274 && image.naturalHeight === 410 && args.length === 4
+        const soldierMotion = (image.naturalWidth === 2100 || image.naturalWidth === 1392) && args.length === 8
+        if (soldierIdle || soldierMotion) position.soldier = m.e / 2
       }
       Reflect.apply(original, this, [image, ...args])
     }
@@ -42,7 +44,7 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
   await expect(page.getByRole('heading', {name:/Red Cliffs Ablaze/i})).toBeVisible()
   if (production) expect(await page.evaluate(()=>('__redCliffsVerify' in window))).toBe(false)
   await page.locator('canvas').waitFor()
-  for (const name of ['guan-yu-jab', 'guan-yu-walk', 'guan-yu-jump', 'guan-yu-reach', 'soldier', 'soldier-sweep', 'spearman', 'spearman-thrust', 'archer', 'archer-shot', 'brute', 'brute-crush', 'yu-jin', 'yu-jin-charge', 'fleet-props', 'prow']) {
+  for (const name of ['guan-yu-jab', 'guan-yu-walk', 'guan-yu-jump', 'guan-yu-reach', 'guan-yu-heavy', 'soldier', 'soldier-walk', 'soldier-sweep', 'spearman', 'spearman-thrust', 'archer', 'archer-shot', 'brute', 'brute-crush', 'yu-jin', 'yu-jin-charge', 'fleet-props', 'prow']) {
     expect([...assets].some(path => new RegExp(`/\\b${name}(?:-[^/]+)?\\.webp$`).test(path)), name).toBe(true)
   }
   await page.evaluate(async()=>{await document.fonts.load('19px "Cliffs CJK"','赤壁烽火');await document.fonts.ready})
