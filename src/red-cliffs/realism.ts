@@ -26,6 +26,8 @@ import foredeckUrl from './realism/foredeck.webp?url'
 import commandDeckUrl from './realism/command-deck.webp?url'
 import propsUrl from './realism/fleet-props.webp?url'
 import mastUrl from './realism/fallen-mast.webp?url'
+import heavyUrl from './realism/guan-yu-heavy.webp?url'
+import heavyText from './realism/guan-yu-heavy.json?raw'
 import { WIDTH, HEIGHT } from './fleet'
 import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
@@ -42,7 +44,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl,
-  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl }
+  spear: spearUrl, thrust: thrustUrl, archer: archerUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
@@ -67,6 +69,7 @@ const thrust = JSON.parse(thrustText) as Atlas
 const shot = JSON.parse(shotText) as Atlas
 const crush = JSON.parse(crushText) as Atlas
 const charge = JSON.parse(chargeText) as Atlas
+const heavy = JSON.parse(heavyText) as Atlas
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
 export const WALK_CYCLE_TICKS = walk.cycleTicks
@@ -85,7 +88,7 @@ export function jabFrame(tick: number) {
 // Contact styling for moves without dedicated footage. Keep the original
 // textured silhouette and two-handed prop; never switch to drawn characters.
 const heroContact = {
-  slash: [.18, .14], rise: [-.18, .12], heavy: [.29, .19], dash: [.13, .23],
+  slash: [.18, .14], rise: [-.18, .12], dash: [.13, .23],
   chop: [.27, .14], airSlash: [.15, .19], cleave: [.25, .22],
 } as const
 
@@ -113,6 +116,24 @@ export function paintHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSour
   c.scale(pack.scale, pack.scale)
   c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
   c.restore()
+}
+
+export function heavyFrame(tick: number) {
+  const { start, active, end } = MOVES.heavy
+  const windup = [0, 1, 2, 3, 3, 4, 4, 4, 5, 5, 6, 7] as const
+  if (tick < start) return windup[Math.max(0, Math.min(windup.length - 1, Math.floor(tick * windup.length / start)))]!
+  if (tick < start + active) return 8 + Math.min(1, Math.floor((tick - start) * 2 / active))
+  return 10 + Math.min(4, Math.floor((tick - start - active) * 5 / end))
+}
+
+export function paintHeavy(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (f.action?.name !== 'heavy' || f.action.release || f.down || f.dead || f.stun) return false
+  const frame = heavyFrame(f.action.t)
+  const { cell: [w, h], pivot: [x, y], columns, scale } = heavy
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
+  c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
+  c.restore()
+  return true
 }
 
 function retimeJab(action: NonNullable<Fighter['action']>) {

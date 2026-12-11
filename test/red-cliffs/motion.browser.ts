@@ -14,13 +14,13 @@ test('Guan Yu uses realistic sprites for every previously uncovered state', asyn
   test.skip(info.project.name !== 'development', 'Pose fixtures use the development bridge, not the shipping build.')
   test.setTimeout(90_000)
   await page.addInitScript(() => {
-    const heroDraws: Array<{ face: number; cell: number; width: number }> = []
+    const heroDraws: Array<{ face: number; x: number; y: number; width: number }> = []
     Object.assign(window, { heroDraws })
     const original = CanvasRenderingContext2D.prototype.drawImage
     CanvasRenderingContext2D.prototype.drawImage = function (image: CanvasImageSource, ...args: number[]) {
-      if (image instanceof HTMLImageElement && [2512, 1456, 410].includes(image.naturalWidth)) {
+      if (image instanceof HTMLImageElement && [2512, 1456, 410, 2280].includes(image.naturalWidth)) {
         const m = this.getTransform()
-        heroDraws.push({ face: Math.sign(m.a), cell: args[0] ?? 0, width: image.naturalWidth })
+        heroDraws.push({ face: Math.sign(m.a), x: args[0] ?? 0, y: args[1] ?? 0, width: image.naturalWidth })
       }
       Reflect.apply(original, this, [image, ...args])
     }
@@ -55,13 +55,17 @@ test('Guan Yu uses realistic sprites for every previously uncovered state', asyn
         for (const face of [1,-1]) {
           const draws = await page.evaluate(async dir => {
             const r = window.__redCliffsVerify!.read()!
-            const draws = (window as unknown as {heroDraws: Array<{face:number}>}).heroDraws
+            const draws = (window as unknown as {heroDraws: Array<{face:number; x:number; y:number; width:number}>}).heroDraws
             r.hero.face = dir; draws.length = 0
             await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
             return draws.slice()
           }, face)
           expect(draws.length, `${label}/${phase}/${face}`).toBeGreaterThan(0)
           expect(draws.every(p => p.face === face), `${label}/${phase}/${face}`).toBe(true)
+          if (label === 'heavy') {
+            const cell = phase === 'windup' ? 6 : phase === 'active' ? 8 : 12
+            expect(draws.every(p => p.width === 2280 && p.x === cell % 5 * 456 && p.y === Math.floor(cell / 5) * 436), `${label}/${phase}/${face}`).toBe(true)
+          }
         }
       }
     }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintBossAction, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintArcherShot, paintBossAction, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -192,7 +192,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       for (const f of actors) shadow(c,f)
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
         if (f.role === 'hero') {
-          if (!paintGrapple(c,this.photo('reach'),f,run.grip) && !paintJump(c,this.photo('jump'),f)) {
+          if (!paintGrapple(c,this.photo('reach'),f,run.grip) && !paintHeavy(c,this.photo('heavy'),f) && !paintJump(c,this.photo('jump'),f)) {
             paintHero(c,this.photo('atlas'),this.photo('walk'),f)
           }
           return

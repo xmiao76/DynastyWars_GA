@@ -119,6 +119,10 @@ The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each ha
 
 The Grok subscription returned the crate, marked oil cask, steamed bun and roast chicken on one 1248×832 blue-screen sheet (`props-master.jpg`, SHA-256 `e0c736c2397ae18c5ee504bc2f738af3fb484fb011ffe6b0537b3ad9eee97cd1`). The pack checks the four silhouettes for edge clearance and registers each sprite at the deck-contact point in `fleet-props.webp`. The same art renders during combat and deck crossings. Pickup glows, positions and gameplay behavior are unchanged. [Matched application captures](../artifacts/red-cliffs/props-comparison.png).
 
+### Guan Yu heavy finisher
+
+Grok Imagine Video 1.5 generated one four-second 480p, 3:2 take from `grok-jump-padded.webp`, a padded derivative of the immutable master. The brief called for one prop raise, a single downward flourish, and return, with no target and a fixed blue-screen camera. FFmpeg decoded 97 frames at 672×448 and 24 fps. The pack admits fifteen ordered keys with a fixed stance origin, matching the neutral jump scale. Frame 50 supplies first contact on the existing 12th attack tick. The source starts raising the blade again after frame 88, so that tail is excluded and the game returns to the regular guard. Source: `guan-yu-heavy-grok-1.mp4`, SHA-256 `0aeb861914cc2da8f27ddcea09596c5801616068b3c169acf662666acdfc7581`.
+
 ### Falling mast
 
 The Grok image subscription supplied the rope-bound timber (`mast-master.jpg`, SHA-256 `ca2acff74d3f80c2bd7b0b70bb79018ffb4ee27cdd2738ca3606a446ee1ca840`). The pack checks the keyed silhouette for edge clearance and trims it into `fallen-mast.webp`. The game renders the growing shadow, accelerates and rotates the timber for the final 22 warning ticks, then depth-sorts the settling wreck with the fighters. The original impact tick, damage, and lane are unchanged. [Matched Burning Deck captures](../artifacts/red-cliffs/mast-comparison.png).
@@ -139,9 +143,10 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Guan Yu walk | Sixteen extracted poses in a cycle. Foot-placement polish remains open. |
 | Guan Yu neutral jump | Twelve extracted rise, fall and settle poses. Existing physics applies the trajectory; keyboard playback tested in both facings in development and production. [Before/after captures](../artifacts/red-cliffs/jump-comparison.png). |
 | Guan Yu jab | Extracted startup and contact, with reversed recovery. |
+| Guan Yu heavy finisher | Fifteen dedicated video keys for blade raise, downswing, low contact, and the usable return. The original attack timing and damage are unchanged. |
 | Guan Yu light recoil | Guard pose with a timed lean. This maintains costume and silhouette, but is not a new reaction clip. |
 | Guan Yu grapple, pummel, and throw | The registered reach still stays aligned to the held fighter in both facings. A synchronized pummel impulse, follow-through, and victim rotation distinguish hold, release, flight and landing. No dedicated paired clip. |
-| Guan Yu combo follow-ups, dash, jump attacks, Dragon Cleave, knockdown, get-up and defeat | Always use realistic textures. Dash retimes the walk; strikes retime the jab with move-specific pose transforms; falls and get-up use the guard cutout. No dedicated clips for these actions yet. [Matched browser captures](../artifacts/red-cliffs/motion-style-final-comparison.png). |
+| Guan Yu slash, rising slash, dash, jump attacks, Dragon Cleave, knockdown, get-up and defeat | Always use realistic textures. Dash retimes the walk; strikes retime the jab with move-specific pose transforms; falls and get-up use the guard cutout. No dedicated clips for these actions yet. [Matched browser captures](../artifacts/red-cliffs/motion-style-final-comparison.png). |
 | Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
 | Spearman thrust | Twelve keyed video poses, including planted windup, extension and retraction. [Matched Gangplank captures](../artifacts/red-cliffs/spear-comparison.png). |
 | Archer shot | Twelve keyed video poses with planted-foot repair. Raise, hold, release, and lowering share a single anchor. |
