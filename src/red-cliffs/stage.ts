@@ -190,7 +190,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (f.role === 'archer' && !held && paintArcherShot(c,this.photo('shot'),f)) return
         if (f.role === 'brute' && paintBruteCrush(c,this.photo('crush'),f)) return
         if (f.role === 'boss' && paintBossAction(c,this.photo('charge'),f)) return
-        paintEnemy(c,this.photo(f.role),f,f.role,held)
+        paintEnemy(c,this.photo(f.role),f,f.role,held ? run.hero : undefined)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
       if (deck === 3 && run.age >= MAST.fall) {

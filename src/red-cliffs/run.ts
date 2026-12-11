@@ -24,6 +24,7 @@ const HP = { sword: 43, spear: 55, archer: 42, brute: 105, boss: 425, hero: 150 
 const APPROACH_SPEED: Record<Role, number> = { sword: 1.83, spear: 1.76, archer: 1.73, brute: 1.18, boss: 2.1 }
 const DASH_SPEED = 7.25
 export const JUMP_SPEED = 10.65
+export const PUMMEL_POSE_TICKS = 11
 const JUMP_GRAVITY = .63
 const FALL_GRAVITY = .47
 const DEFAULT: Input = { x: 0, y: 0 }
@@ -36,6 +37,8 @@ export type Fighter = {
   hp: number; maxHp: number; down: number; inv: number; stun: number; entry: number; dead: number; cd: number;
   moving: boolean; motion: number; dash: number; resist?: number; action?: Action; thrown?: { hits: Set<number>; dir: number };
   landPose?: number; // render-only recovery countdown for a neutral jump
+  pummelPose?: number; // render-only impulse; does not lock input
+  throwFacing?: number; // preserve the flight orientation into landing
 }
 export type Prop = { id: number; kind: PropKind; x: number; y: number; gone: boolean }
 export type Arrow = { x: number; y: number; dir: number; life: number }
@@ -116,7 +119,7 @@ export class Run {
   }
   private begin(f: Fighter, name: AttackName, lane = f.y, x = f.x, second = false) {
     f.action = { name, t: 0, lane, x, hits: new Set(), second, paid: false }
-    f.landPose = 0
+    f.landPose = f.pummelPose = 0
     f.moving = false
     if (f.id) this.cue('windup', f)
     return f.action
@@ -235,7 +238,8 @@ export class Run {
     if (f.cd > 0) f.cd--
     if (f.resist) f.resist--
     if (f.stun > 0) f.stun--
-    if (f.down > 0 && --f.down === 0) f.inv = 24
+    if (f.down > 0 && --f.down === 0) { f.inv = 24; f.throwFacing = undefined }
+    if (f.pummelPose) f.pummelPose--
     f.moving = false
     if (f.dead) f.dead++
     if (f.landPose) f.landPose--
@@ -274,12 +278,14 @@ export class Run {
         h.face = Math.sign(press.x) || h.face
         this.hit(victim,24,h.face,0,6,true,true)
         victim.thrown = { hits: new Set(), dir: h.face }; victim.z = 18; victim.vz = 5.7; victim.vx = h.face * 12
+        victim.throwFacing = h.face; victim.pummelPose = 0
         this.grip = undefined
         const recovery = this.begin(h,'heavy')
         recovery.t = MOVES.heavy.start + MOVES.heavy.active
         recovery.release = true
       } else {
         this.hit(victim,13,h.face,0,4,false,true)
+        h.pummelPose = victim.pummelPose = PUMMEL_POSE_TICKS
         if (++this.pummels === 3 || !victim.hp) { this.grip = undefined; victim.down = 31 }
       }
       return
@@ -309,6 +315,7 @@ export class Run {
         if (f.action && f.action.t < MOVES[f.action.name].start + MOVES[f.action.name].active) continue
         h.face = Math.sign(f.x - h.x) || h.face
         this.grip = f; this.gripTime = 93; this.pummels = 0; f.action = undefined; f.down = 0; f.stun = 0; f.vx = 0
+        h.pummelPose = f.pummelPose = 0; f.throwFacing = undefined
         f.x = h.x + h.face * 26; f.y = h.y; break
       }
     }

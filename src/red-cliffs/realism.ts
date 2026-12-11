@@ -29,7 +29,7 @@ import mastUrl from './realism/fallen-mast.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
 import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
-import { JUMP_SPEED, MOVES } from './run'
+import { JUMP_SPEED, MOVES, PUMMEL_POSE_TICKS } from './run'
 import { oval } from './scenery'
 import type { Fighter } from './run'
 
@@ -146,13 +146,17 @@ const reachScale = .366
 const reachHandY = (104 - 400) * reachScale
 export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSource, hero: Fighter, victim?: Fighter) {
   const release = hero.action?.release ? hero.action.t - MOVES.heavy.start - MOVES.heavy.active : undefined
-  if ((!victim && (release === undefined || release >= 13)) || hero.dead || hero.down) return false
-  // Register the palm to the held fighter's upper collar without moving
-  // either ground anchor or gameplay position.
-  const target = victim ? (victim.x - hero.x) * hero.face + 6 : 34 + (release ?? 0) * .28
-  const lean = Math.max(-.10, Math.min(.10, (target - (231 - 155) * reachScale) / reachHandY))
+  const pulse = (hero.pummelPose ?? 0) / PUMMEL_POSE_TICKS
+  const pummel = pulse > 0 && (victim || (!hero.moving && !hero.z && !hero.action))
+  if ((!victim && !pummel && (release === undefined || release >= 13)) || hero.dead || hero.down || hero.stun) return false
+  // Move the held fighter's collar and the open palm together; neither
+  // character's ground position nor the collision volumes move.
+  const push = pummel ? pulse * pulse : 0
+  const follow = release === undefined ? 0 : Math.max(0, 1 - release / 13)
+  const target = victim ? (victim.x - hero.x) * hero.face + 6 + 12 * push : 32 + 12 * push + 14 * follow
+  const lean = (target - (231 - 155) * reachScale) / reachHandY
   c.save(); c.translate(hero.x, hero.y - hero.z); c.scale(hero.face, 1)
-  c.transform(1, 0, lean, 1, 0, 0)
+  c.transform(1, 0, lean, 1 - .032 * push, 0, 0)
   c.drawImage(image, -155 * reachScale, -400 * reachScale, 410 * reachScale, 408 * reachScale)
   c.restore()
   return true
@@ -290,7 +294,15 @@ export function shadow(c: CanvasRenderingContext2D, f: Fighter) {
   c.globalAlpha = 1
 }
 
-export function paintEnemy(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter, role: keyof typeof enemyRect, held: boolean) {
+export function enemyReaction(f: Fighter) {
+  if (f.thrown) return { face: -f.thrown.dir, angle: .48 + Math.min(.99, Math.max(0, 5.7 - f.vz) * .18) }
+  if (f.throwFacing && (f.down || f.dead)) {
+    return { face: -f.throwFacing, angle: 1.47 * (f.dead ? 1 : Math.min(1, f.down / 10)) }
+  }
+  return { face: f.face, angle: -Math.min(1.46, f.dead ? f.dead * .16 : f.down * .146) }
+}
+
+export function paintEnemy(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter, role: keyof typeof enemyRect, holder?: Fighter) {
   const [x, y, w, h] = enemyRect[role]
   const a = f.action
   const move = a && MOVES[a.name]
@@ -301,9 +313,17 @@ export function paintEnemy(c: CanvasRenderingContext2D, image: CanvasImageSource
     else if (a.t < move.start + move.active) lean = role === 'archer' ? -.09 : -.19
     else lean = -.11 * Math.max(0, 1 - (a.t - move.start - move.active) / Math.min(move.end, 16))
   }
-  c.save(); c.translate(f.x, f.y - f.z - Math.abs(walk) * 2.1); c.scale(f.face, 1)
-  if (f.down || f.dead || f.thrown) { c.translate(0, -12); c.rotate(-Math.min(1.46, (f.dead || (f.down ? 40 : 13)) * .06)) }
-  else c.transform(1, 0, lean + (held || f.stun ? .18 : 0), 1, 0, 0)
+  const { face, angle } = enemyReaction(f)
+  c.save(); c.translate(f.x, f.y - f.z - Math.abs(walk) * 2.1); c.scale(holder ? -holder.face : face, 1)
+  if (angle) {
+    // Rotate about the hips so a falling sprite does not pivot on its boots.
+    const pivot = f.thrown || f.throwFacing ? -h * .44 : 0
+    const settle = pivot ? h * .30 * Math.sin(Math.abs(angle)) * Math.max(0, 1 - f.z / 32) : -12
+    c.translate(0, pivot + settle); c.rotate(angle); c.translate(0, -pivot)
+  } else if (holder) {
+    const pulse = ((f.pummelPose ?? 0) / PUMMEL_POSE_TICKS) ** 2
+    c.transform(1, 0, .055 + 12 * pulse / (h * .78), 1, 0, 0)
+  } else c.transform(1, 0, lean + (f.stun ? .18 : 0), 1, 0, 0)
   c.globalAlpha = f.dead > 48 ? Math.max(0, (94 - f.dead) / 46) : 1
   c.drawImage(image, x, y, w, h)
   c.restore()
