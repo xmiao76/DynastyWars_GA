@@ -18,7 +18,8 @@ import foredeckUrl from './realism/foredeck.webp?url'
 import commandDeckUrl from './realism/command-deck.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
-import { MOVES } from './run'
+import { JUMP_SPEED, MOVES } from './run'
+import { oval } from './scenery'
 import type { Fighter } from './run'
 
 export const DECK_PLATES = [
@@ -45,8 +46,9 @@ const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames:
 const jump = JSON.parse(jumpText) as Atlas
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
+export const WALK_CYCLE_TICKS = walk.cycleTicks
 export function walkFrame(motion: number) {
-  return Math.floor((motion % walk.cycleTicks) * walk.sourceFrames.length / walk.cycleTicks)
+  return Math.floor((motion % WALK_CYCLE_TICKS) * walk.sourceFrames.length / WALK_CYCLE_TICKS)
 }
 
 /** Contact at the first active tick; reverse the same uncut source span for recovery. */
@@ -57,24 +59,51 @@ export function jabFrame(tick: number) {
   return Math.max(0, 7 - Math.ceil((tick - start - active + 1) * 7 / end))
 }
 
-export function pilotHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSource, walkImage: CanvasImageSource, f: Fighter) {
-  if ((f.action && f.action.name !== 'jab' && !f.action.release) || f.down || f.dead || f.z || f.dash) return false
-  const walking = f.moving && !f.action && !f.stun
+// Contact styling for moves without dedicated footage. Keep the original
+// textured silhouette and two-handed prop; never switch to drawn characters.
+const heroContact = {
+  slash: [.18, .14], rise: [-.18, .12], heavy: [.29, .19], dash: [.13, .23],
+  chop: [.27, .14], airSlash: [.15, .19], cleave: [.25, .22],
+} as const
+
+export function paintHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSource, walkImage: CanvasImageSource, f: Fighter) {
+  const fallen = !!(f.down || f.dead)
+  const action = fallen || f.stun || f.action?.release ? undefined : f.action
+  const walking = f.moving && !action && !f.action?.release && !f.stun && !fallen && !f.z
   const pack = walking ? walk : atlas
-  const frame = f.action?.name === 'jab' ? jabFrame(f.action.t) : walking ? walkFrame(f.motion) : 0
+  const frame = action ? jabFrame(action.name === 'jab' ? action.t : retimeJab(action)) : walking ? walkFrame(f.dash ? Math.floor(f.motion * 1.5) : f.motion) : 0
   const [w, h] = pack.cell
   const [px, py] = pack.pivot
-  c.save(); c.translate(f.x, f.y); c.scale(f.face * pack.scale, pack.scale)
-  if (f.stun) c.transform(1, 0, .095 * Math.min(1, f.stun / 12), 1, 0, 0)
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face, 1)
+  if (fallen) {
+    const fall = f.dead ? Math.min(1, f.dead / 9) : Math.min(1, f.down / 10)
+    c.translate(0, -12 * fall); c.rotate(-1.46 * fall)
+  } else if (f.stun || f.dash) {
+    c.transform(1, 0, f.stun ? .095 * Math.min(1, f.stun / 12) : -.16, 1, 0, 0)
+  } else if (action && Object.hasOwn(heroContact, action.name)) {
+    const [angle, lean] = heroContact[action.name as keyof typeof heroContact]
+    const { start, active, end } = MOVES[action.name]
+    const weight = action.t < start ? -.32 * action.t / start : Math.max(0, 1 - Math.max(0, action.t - start - active) / end)
+    c.translate(0, -29); c.rotate(angle * weight); c.translate(0, 29)
+    c.transform(1, 0, -lean * weight, 1, 0, 0)
+  }
+  c.scale(pack.scale, pack.scale)
   c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
   c.restore()
-  return true
+}
+
+function retimeJab(action: NonNullable<Fighter['action']>) {
+  const { start, active, end } = MOVES[action.name]
+  const jab = MOVES.jab
+  if (action.t < start) return action.t / start * jab.start
+  if (action.t < start + active) return jab.start
+  return jab.start + jab.active + (action.t - start - active) / end * jab.end
 }
 
 /** Map existing jump velocity to the pose sequence. Physics owns all vertical travel. */
 export function jumpFrame(z: number, vz: number, landPose = 0) {
   if (z <= 0) return landPose > 0 ? 9 + Math.min(2, Math.floor((9 - landPose) / 3)) : undefined
-  return Math.min(8, Math.max(0, Math.floor((9.2 - vz) / 2.05)))
+  return Math.min(8, Math.max(0, Math.floor((1 - vz / JUMP_SPEED) * 4.5)))
 }
 
 export function paintJump(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
@@ -122,16 +151,31 @@ export function paintSwordSweep(c: CanvasRenderingContext2D, image: CanvasImageS
   return true
 }
 
+const enemyCadence = { sword: .26, spear: .24, archer: .24, brute: .20, boss: .23 } as const
+
+export function shadow(c: CanvasRenderingContext2D, f: Fighter) {
+  c.globalAlpha = Math.max(.13, 1 - f.z / 110) * Math.max(0, 1 - Math.max(0, f.dead - 48) / 46)
+  oval(c, '#070b10a0', f.x, f.y + 1.5, f.role === 'brute' ? 42 : 33, 8)
+  oval(c, '#090b0ecc', f.x, f.y, 24, 4.3)
+  c.globalAlpha = 1
+}
+
 export function paintEnemy(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter, role: keyof typeof enemyRect, held: boolean) {
   const [x, y, w, h] = enemyRect[role]
-  const tip = f.action ? Math.min(1, f.action.t / MOVES[f.action.name].start) : 0
-  const shift = f.action ? (tip < 1 ? -4 * tip : 7 * Math.exp(-(f.action.t - MOVES[f.action.name].start) / 8)) : 0
-  const walk = f.moving ? Math.sin(f.motion * .17) : 0
-  c.save(); c.translate(f.x, f.y - f.z - Math.abs(walk) * 1.7); c.scale(f.face, 1)
+  const a = f.action
+  const move = a && MOVES[a.name]
+  const walk = f.moving ? Math.sin(f.motion * enemyCadence[role]) : 0
+  let lean = -.027 * walk
+  if (a && move) {
+    if (a.t < move.start) lean = .13 * Math.sin(Math.PI / 2 * a.t / move.start)
+    else if (a.t < move.start + move.active) lean = role === 'archer' ? -.09 : -.19
+    else lean = -.11 * Math.max(0, 1 - (a.t - move.start - move.active) / Math.min(move.end, 16))
+  }
+  c.save(); c.translate(f.x, f.y - f.z - Math.abs(walk) * 2.1); c.scale(f.face, 1)
   if (f.down || f.dead || f.thrown) { c.translate(0, -12); c.rotate(-Math.min(1.46, (f.dead || (f.down ? 40 : 13)) * .06)) }
-  else c.transform(1, 0, -.01 * (shift + walk) + (held || f.stun ? .18 : 0), 1, 0, 0)
+  else c.transform(1, 0, lean + (held || f.stun ? .18 : 0), 1, 0, 0)
   c.globalAlpha = f.dead > 48 ? Math.max(0, (94 - f.dead) / 46) : 1
-  c.drawImage(image, x + shift, y, w, h)
+  c.drawImage(image, x, y, w, h)
   c.restore()
 }
 

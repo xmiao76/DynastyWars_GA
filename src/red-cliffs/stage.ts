@@ -1,7 +1,6 @@
 import Phaser from 'phaser'
-import { figure, shadow } from './figure'
 import { HEIGHT, WIDTH } from './fleet'
-import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintJump, paintSwordSweep, pilotHero, REALISM_FILES } from './realism'
+import { DECK_PLATES, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, gradient, line, oval, path, random, TAU } from './scenery'
@@ -76,7 +75,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       if (!run) {
         // Use the same registered guard frame on the title and on the deck.
         c.save(); c.translate(-518,-324); c.scale(2.32,2.32)
-        const titleFigure = newWindowHero(); shadow(c,titleFigure); pilotHero(c,this.photo('atlas'),this.photo('walk'),titleFigure)
+        const titleFigure = newWindowHero(); shadow(c,titleFigure); paintHero(c,this.photo('atlas'),this.photo('walk'),titleFigure)
         c.restore(); this.texture.refresh(); return
       }
       if (deck===3) {
@@ -116,14 +115,15 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const actors = [run.hero,...run.enemies].filter(f=>!f.entry&&f.dead<94).sort((a,b)=>a.y-b.y || a.id-b.id)
       for (const f of actors) shadow(c,f)
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
-        const held = run.grip === f || (run.grip !== undefined && f === run.hero)
-        if (f.role === 'hero' && (paintGrapple(c,this.photo('reach'),f,run.grip) ||
-            paintJump(c,this.photo('jump'),f) || pilotHero(c,this.photo('atlas'),this.photo('walk'),f))) return
-        if (f.role !== 'hero') {
-          if (f.role === 'sword' && !held && paintSwordSweep(c,this.photo('swordSweep'),f)) return
-          paintEnemy(c,this.photo(f.role),f,f.role,held); return
+        if (f.role === 'hero') {
+          if (!paintGrapple(c,this.photo('reach'),f,run.grip) && !paintJump(c,this.photo('jump'),f)) {
+            paintHero(c,this.photo('atlas'),this.photo('walk'),f)
+          }
+          return
         }
-        figure(c,f,age,held)
+        const held = run.grip === f
+        if (f.role === 'sword' && !held && paintSwordSweep(c,this.photo('swordSweep'),f)) return
+        paintEnemy(c,this.photo(f.role),f,f.role,held)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>prop(c,p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)
       for(const item of items) item.paint()

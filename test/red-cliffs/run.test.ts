@@ -34,14 +34,63 @@ describe('input and fixed clock',()=>{
   })
 })
 
+describe('cast pacing', () => {
+  it('moves the hero and every enemy role faster than the previous approach speed', () => {
+    const {r,h} = first()
+    const x = h.x
+    r.step({x:1,y:0})
+    expect(h.x-x).toBeCloseTo(3.65)
+    const xAfterWalk = h.x
+    r.step({x:1,y:0,dash:true})
+    expect(h.x-xAfterWalk).toBeCloseTo(7.25)
+    for (const [role, previous] of [['sword',1.48], ['spear',1.48], ['archer',1.48], ['brute',.99], ['boss',1.8]] as const) {
+      const {r,h,f} = first(false)
+      Object.assign(f, {role,x:h.x+420,y:h.y,cd:100})
+      const xBefore = f.x
+      r.step()
+      expect(xBefore-f.x, role).toBeGreaterThan(previous)
+      expect(f.motion).toBe(1)
+    }
+  })
+
+  it('keeps a distinct tell and punish window for each signature attack', () => {
+    for (const [name,minTell,maxTell,minRecovery] of [
+      ['sword',23,27,18], ['thrust',33,42,24], ['shot',45,60,22], ['crush',43,53,42],
+      ['sabre',26,33,4], ['backhand',17,19,40], ['charge',35,44,50], ['volley',48,62,45],
+      ['leap',36,45,44], ['double',35,44,27], ['guard',20,23,45],
+    ] as const) {
+      expect(MOVES[name].start, name).toBeGreaterThanOrEqual(minTell)
+      expect(MOVES[name].start, name).toBeLessThanOrEqual(maxTell)
+      expect(MOVES[name].end, name).toBeGreaterThanOrEqual(minRecovery)
+    }
+  })
+
+  it('lands the faster boss leap on the active tick, not during its tell', () => {
+    const {r,h,f} = first(false)
+    Object.assign(f, {role:'boss',x:h.x+135,y:h.y,action:{name:'leap',t:0,x:h.x,lane:h.y,hits:new Set<number>(),paid:false,second:false}})
+    let peak = 0
+    for (let i=0;i<MOVES.leap.start-1;i++) {
+      r.step(); peak=Math.max(peak,f.z); expect(h.hp).toBe(h.maxHp)
+    }
+    expect(peak).toBeGreaterThan(80)
+    expect(f.z).toBeGreaterThan(0)
+    r.step()
+    expect(f.z).toBe(0)
+    expect(h.hp).toBe(h.maxHp-MOVES.leap.damage)
+  })
+})
+
 describe('combat',()=>{
   it('hits at the authored contact tick once, freezes action time, and buffers the next confirmed strike',()=>{
     const {r,h,f}=first();f.x=h.x+71;f.hp=200
     r.step(strike);advance(r,MOVES.jab.start-1);expect(f.hp).toBe(200)
     r.step();expect(f.hp).toBe(183);expect(r.freeze).toBe(4);const pose=h.action?.t
-    advance(r,4);expect(h.action?.t).toBe(pose);advance(r,6);r.step(strike);advance(r,21)
-    expect(h.action?.name).toBe('slash');expect(f.hp).toBe(183)
-    advance(r,20);expect(f.hp).toBe(162)
+    advance(r,4);expect(h.action?.t).toBe(pose)
+    const remaining = MOVES.jab.active + MOVES.jab.end
+    advance(r, remaining - 4);r.step(strike);advance(r,3)
+    expect(h.action?.name).toBe('slash');expect(h.action?.t).toBe(0);expect(f.hp).toBe(183)
+    advance(r,MOVES.slash.start-1);expect(f.hp).toBe(183)
+    r.step();expect(f.hp).toBe(162)
   })
   it('respects other lanes, aerial height, and whiff recovery',()=>{
     const {r,h,f}=first();f.x=h.x+65;f.y+=35

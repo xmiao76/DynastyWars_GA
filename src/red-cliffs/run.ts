@@ -8,19 +8,25 @@ type AttackName = 'jab' | 'slash' | 'rise' | 'heavy' | 'dash' | 'chop' | 'airSla
 type AttackSpec = { start: number; active: number; end: number; reach: number; lane: number; damage: number; push: number; stop: number; armor?: boolean; ranged?: boolean }
 const attack = (start: number, active: number, end: number, reach: number, lane: number, damage: number, push: number, stop = 4): AttackSpec => ({ start, active, end, reach, lane, damage, push, stop })
 export const MOVES: Record<AttackName, AttackSpec> = {
-  jab: attack(9,5,15,108,23,17,9), slash: attack(11,6,16,116,26,21,11),
-  rise: attack(12,7,17,128,28,27,13,5), heavy: attack(14,8,26,137,30,36,39,7),
-  dash: attack(8,8,26,137,27,31,41,6), chop: attack(9,10,20,106,24,32,29,6), airSlash: attack(8,11,20,127,27,27,23,5),
-  cleave: attack(9,12,32,146,41,36,43,8), sword: attack(28,5,27,71,18,9,14),
-  thrust: attack(43,7,32,144,13,12,18), shot: { ...attack(61,1,30,800,11,10,13), ranged: true },
-  crush: { ...attack(54,10,56,106,28,20,37,7), armor: true },
-  sabre: attack(34,7,4,104,25,13,10), backhand: attack(20,7,55,118,25,16,28,6),
-  charge: attack(45,27,70,79,15,19,32,7), volley: { ...attack(63,1,60,960,15,17,20), ranged: true },
-  leap: attack(46,8,60,99,31,20,32,7), double: attack(45,27,35,79,15,18,25,6), guard: attack(24,9,62,105,32,14,34,6),
+  jab: attack(7,5,11,108,23,17,9), slash: attack(9,6,13,116,26,21,11),
+  rise: attack(10,7,14,128,28,27,13,5), heavy: attack(12,8,21,137,30,36,39,7),
+  dash: attack(7,8,20,137,27,31,41,6), chop: attack(8,10,16,106,24,32,29,6), airSlash: attack(7,11,16,127,27,27,23,5),
+  cleave: attack(8,12,25,146,41,36,43,8), sword: attack(24,5,21,71,18,9,14),
+  thrust: attack(36,7,27,144,13,12,18), shot: { ...attack(49,1,25,800,11,10,13), ranged: true },
+  crush: { ...attack(46,10,46,106,28,20,37,7), armor: true },
+  sabre: attack(29,7,4,104,25,13,10), backhand: attack(18,7,47,118,25,16,28,6),
+  charge: attack(38,27,58,79,15,19,32,7), volley: { ...attack(53,1,50,960,15,17,20), ranged: true },
+  leap: attack(40,8,50,99,31,20,32,7), double: attack(38,27,31,79,15,18,25,6), guard: attack(22,9,52,105,32,14,34,6),
 }
 const COMBO: AttackName[] = ['jab', 'slash', 'rise', 'heavy']
 const BOSS_PATTERNS: AttackName[] = ['sabre','charge','volley','leap','double']
 const HP = { sword: 43, spear: 55, archer: 42, brute: 105, boss: 425, hero: 150 }
+const APPROACH_SPEED: Record<Role, number> = { sword: 1.83, spear: 1.76, archer: 1.73, brute: 1.18, boss: 2.1 }
+const WALK_SPEED = 3.65
+const DASH_SPEED = 7.25
+export const JUMP_SPEED = 10.65
+const JUMP_GRAVITY = .63
+const FALL_GRAVITY = .47
 const DEFAULT: Input = { x: 0, y: 0 }
 const clamp = (n: number, low: number, hi: number) => Math.max(low, Math.min(hi,n))
 const clone = (stats: Stats): Stats => ({ ...stats, medals: { ...stats.medals } })
@@ -184,9 +190,10 @@ export class Run {
     const active = a.t >= spec.start && a.t < spec.start + spec.active
     if (f.id && (a.name === 'charge' || a.name === 'double') && active) f.x += f.face * 12
     if (a.name === 'dash' && a.t <= spec.start + spec.active) f.x += f.face * 4
-    if (a.name === 'leap' && a.t >= 20 && a.t < spec.start) {
-      f.x += clamp((a.x - f.x) * .15,-18,18); f.y += (a.lane - f.y) * .2
-      f.z = Math.sin((a.t - 20) / 26 * Math.PI) * 85
+    const leapStart = spec.start - 22
+    if (a.name === 'leap' && a.t >= leapStart && a.t < spec.start) {
+      f.x += clamp((a.x - f.x) * .17,-20,20); f.y += (a.lane - f.y) * .22
+      f.z = Math.sin((a.t - leapStart) / (spec.start - leapStart) * Math.PI) * 85
     }
     if (a.name === 'leap' && a.t === spec.start) { f.z = 0; this.cue('hazard', f, 'LEAPING CLEAVE') }
     if (active) {
@@ -233,7 +240,8 @@ export class Run {
     if (f.landPose) f.landPose--
     if (f.z > 0 || f.vz > 0) {
       if (f.action?.name !== 'leap') {
-        f.z = Math.max(0,f.z + f.vz); f.vz = f.z === 0 ? 0 : f.vz - .47
+        const gravity = f.role === 'hero' && !f.down && !f.dead ? JUMP_GRAVITY : FALL_GRAVITY
+        f.z = Math.max(0,f.z + f.vz); f.vz = f.z === 0 ? 0 : f.vz - gravity
         if (f.z === 0 && f.role === 'hero' && !f.action && !f.down && !f.stun && !f.dead) f.landPose = 9
       }
     }
@@ -278,7 +286,7 @@ export class Run {
     if (press && (!this.grip || press.action === 'cleave')) {
       this.command = undefined
       if (press.action === 'cleave') { this.grip = undefined; this.begin(h,'cleave'); this.chain = 0; return }
-      if (press.action === 'jump' && !h.z) { h.z = 1; h.vz = 9.2; this.chain = 0 }
+      if (press.action === 'jump' && !h.z) { h.z = 1; h.vz = JUMP_SPEED; this.chain = 0 }
       if (press.action === 'strike') {
         this.begin(h,h.z > 0 ? (press.x || press.y ? 'airSlash' : 'chop') : h.dash ? 'dash' : COMBO[this.chain] ?? 'jab')
         h.dash = 0; return
@@ -287,7 +295,7 @@ export class Run {
     if (this.grip) { this.grip.x = h.x + h.face * 26; this.grip.y = h.y; return }
     if (input.x) h.face = Math.sign(input.x)
     if (input.dash && !h.z) h.dash = 20
-    const speed = h.dash ? 6.3 : 3.05
+    const speed = h.dash ? DASH_SPEED : WALK_SPEED
     const norm = input.x && input.y ? .81 : 1
     h.x += (h.dash ? h.face : input.x) * speed * norm; h.y += input.y * speed * .75 * norm
     h.moving = !!(input.x || input.y || h.dash)
@@ -306,7 +314,7 @@ export class Run {
   }
   private enemy(f: Fighter) {
     const h = this.hero
-    if (f.entry || f.hp <= 0 || f.stun || f.down || f.thrown || this.grip === f || this.training) return
+    if (f.role === 'hero' || f.entry || f.hp <= 0 || f.stun || f.down || f.thrown || this.grip === f || this.training) return
     if (f.action) { this.perform(f,f.action); return }
     const dx = h.x - f.x; const dy = h.y - f.y
     if (Math.abs(dx) > 6) f.face = Math.sign(dx)
@@ -330,8 +338,8 @@ export class Run {
           this.begin(f,name,h.y,h.x); return
         }
       }
-      if (Math.abs(dx) > 69) f.x += f.face * 1.8
-      f.y += clamp(dy,-1.05,1.05); f.moving = Math.abs(dx)>69 || Math.abs(dy)>2
+      if (Math.abs(dx) > 69) f.x += f.face * APPROACH_SPEED.boss
+      f.y += clamp(dy,-1.24,1.24); f.moving = Math.abs(dx)>69 || Math.abs(dy)>2
     } else {
       const name = f.role === 'spear' ? 'thrust' : f.role === 'archer' ? 'shot' : f.role === 'brute' ? 'crush' : 'sword'
       const spec = MOVES[name]
@@ -341,11 +349,11 @@ export class Run {
         this.begin(f,name,f.y); return
       }
       const ideal = f.role === 'archer' ? 260 : f.role === 'spear' ? 93 : 52
-      const speed = f.role === 'brute' ? .99 : 1.48
-      if (Math.abs(dx) > ideal + 13) f.x += f.face * speed
-      else if (Math.abs(dx) < ideal - 10 && (f.role === 'archer' || f.action)) f.x -= f.face * speed
+      const speed = APPROACH_SPEED[f.role]
+      const stride = Math.abs(dx) > ideal + 13 ? f.face * speed : f.role === 'archer' && Math.abs(dx) < ideal - 10 ? -f.face * speed : 0
+      f.x += stride
       f.y += clamp(dy,-speed*.69,speed*.69)
-      f.moving = Math.abs(dx) > ideal + 13 || Math.abs(dy)>2
+      f.moving = stride !== 0 || Math.abs(dy)>2
     }
     if (f.moving) f.motion++
     this.constrain(f)

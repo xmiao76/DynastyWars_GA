@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { jabFrame, jumpFrame, swordSweepFrame, walkFrame } from '../../src/red-cliffs/realism'
-import { MOVES } from '../../src/red-cliffs/run'
+import { jabFrame, jumpFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
+import { JUMP_SPEED, MOVES, Run } from '../../src/red-cliffs/run'
 
 it('uses one registered contact frame throughout the jab active window', () => {
   const { start, active, end } = MOVES.jab
@@ -13,14 +13,26 @@ it('uses one registered contact frame throughout the jab active window', () => {
 })
 
 it('plays every video walk key in order and loops on the next simulation step', () => {
-  const cycle = Array.from({length: 36}, (_, tick) => walkFrame(tick))
+  expect(WALK_CYCLE_TICKS).toBe(30)
+  const cycle = Array.from({length: WALK_CYCLE_TICKS}, (_, tick) => walkFrame(tick))
   expect([...new Set(cycle)]).toEqual(Array.from({length: 16}, (_, frame) => frame))
-  expect(cycle[35]).toBe(15)
-  expect(Array.from({length: 36}, (_, tick) => walkFrame(tick + 36))).toEqual(cycle)
+  expect(cycle.at(-1)).toBe(15)
+  expect(Array.from({length: WALK_CYCLE_TICKS}, (_, tick) => walkFrame(tick + WALK_CYCLE_TICKS))).toEqual(cycle)
 })
 
 it('maps neutral jump velocity to rising and falling keys, then clears landing', () => {
-  const flight = Array.from({ length: 40 }, (_, tick) => jumpFrame(1, 9.2 - tick * .47))
+  const run = new Run('arcade', 0, true)
+  run.step({ x: 0, y: 0, action: 'jump' })
+  expect(run.hero.vz).toBe(JUMP_SPEED)
+  const flight: Array<number | undefined> = []
+  let peak = 0
+  for (let i = 0; i < 50 && run.hero.z > 0; i++) {
+    peak = Math.max(peak, run.hero.z)
+    flight.push(jumpFrame(run.hero.z, run.hero.vz))
+    run.step()
+  }
+  expect(flight.length).toBeLessThan(38)
+  expect(peak).toBeGreaterThan(88)
   expect([...new Set(flight)]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
   expect([9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(tick => jumpFrame(0, 0, tick)))
     .toEqual([9, 9, 9, 10, 10, 10, 11, 11, 11, undefined])

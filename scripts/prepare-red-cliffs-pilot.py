@@ -78,7 +78,7 @@ def pack_walk(sources, output):
             atlas.paste(cell, (slot % cols * w, slot // cols * h))
         atlas.save(output / 'guan-yu-walk.webp', lossless=True, method=6)
     manifest = {'sourceFrames': list(WALK_FRAMES), 'cell': [w, h], 'columns': cols, 'pivot': [266, 433],
-                'sourceFps': 24, 'scale': .337, 'cycleTicks': 36, 'sourceSha256': FILES[name]}
+                'sourceFps': 24, 'scale': .337, 'cycleTicks': 30, 'sourceSha256': FILES[name]}
     (output / 'guan-yu-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 

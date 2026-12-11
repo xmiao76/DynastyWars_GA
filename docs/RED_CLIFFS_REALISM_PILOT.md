@@ -1,6 +1,6 @@
 # Red Cliffs Ablaze · Realistic prow pilot
 
-The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk, jab, and neutral jump share the same character reference. All five enemy roles have distinct base art. The Sword Soldier has a textured sweep fallback, and Guan Yu keeps his realistic guard sprite during light hit-stun. Other enemy animations and remaining hero moves are still provisional; this is not the full visual redo of issue #1.
+The title and all six fleet decks use realistic environment plates. Guan Yu's guard, walk, jab, and neutral jump share the same character reference. All five enemy roles have distinct base art. The Sword Soldier has a textured sweep fallback. Guan Yu no longer switches to the old illustrated figure: moves without dedicated footage use transformed poses from the realistic assets. These are presentation fallbacks, not unique authored motion for every move; this is not the full visual redo of issue #1.
 
 ## Source media and decisions
 
@@ -73,7 +73,7 @@ Grok Imagine Video 1.5 generated two four-second takes at 480p, 3:2; both decode
 | `grok-jump-padded.webp` | `ed494e1ca5aa215ce9ea042a4d8c0b064eb979f0d8ba2d847dee564cb04811d2` |
 | `guan-yu-jump-grok-2.mp4` | `21af5d17222176ac4bb22d39f687cbcc7901b9c73b5b60c892764f7ce8bb5bb8` |
 
-The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each has a marked stance center and lowest boot, with one shared scale. This removes the clip's translation so game height is applied only once. Existing jump velocity selects rise/fall poses; a nine-tick visual settle starts on landing and yields to movement or action. This covers the **neutral jump only**, not airborne attacks. The weapon and head stay in the chosen frames; the padded take produces a softer image than the grounded guard.
+The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each has a marked stance center and lowest boot, with one shared scale. This removes the clip's translation so game height is applied only once. Simulation jump velocity selects rise/fall poses; a nine-tick visual settle starts on landing and yields to movement or action. The pacing review shortened flight from about 41 to 35 ticks while keeping similar peak height. This covers the **neutral jump only**, not airborne attacks. The weapon and head stay in the chosen frames; the padded take produces a softer image than the grounded guard.
 
 ## Reproduce the shipping files
 
@@ -81,7 +81,7 @@ The atlas uses frames 31, 34, 36, 38, 40, 42, 44, 46, 48, 52, 55 and 61. Each ha
 python scripts/prepare-red-cliffs-pilot.py artifacts/red-cliffs/realism-pilot
 ```
 
-The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, blue-difference alpha matte, edge despill and one common crop and origin. It admits source frames 20, 26, 29, 31, 33, 35, 36 and 37 (one-based, decoded presentation order). Frame 38 touches the right source edge and is not in the atlas. Startup is a selection of video frames, the first active simulation tick displays the maximum **uncut** extension, and recovery reverses the same span; this is not a claim that the model returned to guard. The portrait and opening neutral pose use the same registered jab atlas frame. The walk is a separate 16-key atlas using decoded source frames 25–55 on alternate frames, in chronological order. Frame 57, excluded from the loop, matches frame 25 much more closely than frame 27 does: at the shared origin, normalized soft-mask difference is 4.7% versus 17.9% for the next selected key. The loop has a 36-simulation-tick period; it advances with the existing movement counter and maintains one scale and pivot rather than individually fitting poses. The left-facing walk mirrors the same atlas. Foot sliding was not metrically accepted at production player speed; infantry locomotion remains a transformed still. The processed WebPs are all that the game ships.
+The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, blue-difference alpha matte, edge despill and one common crop and origin. It admits source frames 20, 26, 29, 31, 33, 35, 36 and 37 (one-based, decoded presentation order). Frame 38 touches the right source edge and is not in the atlas. Startup is a selection of video frames, the first active simulation tick displays the maximum **uncut** extension, and recovery reverses the same span; this is not a claim that the model returned to guard. The portrait and opening neutral pose use the same registered jab atlas frame. The walk is a separate 16-key atlas using decoded source frames 25–55 on alternate frames, in chronological order. Frame 57, excluded from the loop, matches frame 25 much more closely than frame 27 does: at the shared origin, normalized soft-mask difference is 4.7% versus 17.9% for the next selected key. The loop has a 30-simulation-tick period (retimed from 36 in the pacing review); it advances with the existing movement counter and maintains one scale and pivot rather than individually fitting poses. The left-facing walk mirrors the same atlas. Foot sliding was not metrically accepted at production player speed; infantry locomotion remains a transformed still. The processed WebPs are all that the game ships.
 
 ## Motion status
 
@@ -93,7 +93,7 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Guan Yu jab | Extracted startup and contact, with reversed recovery. |
 | Guan Yu light recoil | Guard pose with a timed lean. This maintains costume and silhouette, but is not a new reaction clip. |
 | Guan Yu grapple and throw release | Registered reach still, aligned to the held Soldier in both facings. The victim uses a transformed cutout. No dedicated pummel, release, or landing clip. |
-| Guan Yu combo follow-ups, dash, jump attacks, Dragon Cleave, knockdown and get-up | Provisional; full realistic action coverage is still owed. |
+| Guan Yu combo follow-ups, dash, jump attacks, Dragon Cleave, knockdown, get-up and defeat | Always use realistic textures. Dash retimes the walk; strikes retime the jab with move-specific pose transforms; falls and get-up use the guard cutout. No dedicated clips for these actions yet. [Matched browser captures](../artifacts/red-cliffs/motion-style-final-comparison.png). |
 | Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
 | Sword Soldier locomotion and reactions; Spearman, Archer, Brute and Yu Jin locomotion, attacks and reactions | Neutral cutouts with pose transforms. Their dedicated animations are still owed. |
 
