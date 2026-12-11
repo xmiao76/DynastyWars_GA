@@ -30,7 +30,11 @@ JUMP_KEYS = ((31, 312, 425), (34, 312, 425), (36, 315, 423),
 THRUST_KEYS = ((5, 315, 362), (12, 315, 362), (17, 312, 362), (21, 307, 362),
                (25, 299, 362), (28, 306, 362), (29, 301, 364), (37, 253, 364),
                (71, 239, 364), (75, 267, 360), (85, 288, 362), (95, 313, 362))
+# The third Archer take holds the stance; use the intact boots from frame 5
+# for the low crop on the subsequent keys. Never select a clipped bow pose.
+SHOT_KEYS = (5, 8, 12, 15, 17, 35, 39, 49, 70, 83, 87, 95)
 FILES = {
+    'archer-shot-grok-3.mp4': '4178dbcd537ef5fc06b3bd677e7c28b4dc0d359d506e74495e91673d2cc3fa30',
     'spearman-thrust-grok.mp4': '690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069',
     'guan-yu-jump-grok-2.mp4': '21af5d17222176ac4bb22d39f687cbcc7901b9c73b5b60c892764f7ce8bb5bb8',
     'guan-yu-walk-grok-1.mp4': '8db5d4c3ba97d7a2cc90a3e0e60e421d11f1355f7533af70405edfed195b3fbc',
@@ -186,6 +190,35 @@ def pack_thrust(sources, output):
     (output / 'spearman-thrust.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
+def pack_shot(sources, output):
+    name = 'archer-shot-grok-3.mp4'
+    w, h, cols = 160, 208, 4
+    px, py = 55, 203
+    left, top = 212, -11
+    # At source row 356–370 both legs match the intact first guard key.
+    # Blend there and reuse its boots; nothing from the clipped edge ships.
+    blend = np.clip((np.arange(400, dtype=np.float32) - 356) / 14, 0, 1)[:, None, None]
+    atlas = Image.new('RGBA', (w * cols, h * 3))
+    with tempfile.TemporaryDirectory(prefix='shot-', dir=sources) as tmp:
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
+                        '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
+        with Image.open(Path(tmp) / '005.png') as decoded:
+            boots = np.asarray(matte(decoded), dtype=np.float32)
+        for slot, frame in enumerate(SHOT_KEYS):
+            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                sprite = np.asarray(matte(decoded), dtype=np.float32)
+            repaired = Image.fromarray((sprite * (1 - blend) + boots * blend).round().astype(np.uint8))
+            bounds = repaired.getchannel('A').point(lambda v: 255 if v > 165 else 0).getbbox()
+            if not bounds or not (bounds[1] >= 3 and bounds[3] <= 397 and left + 2 <= bounds[0] and bounds[2] <= left + w*2 - 2):
+                raise ValueError(f'Archer frame {frame} touches the source or cell edge: {bounds}')
+            cell = repaired.crop((left, top, left + w * 2, top + h * 2)).resize((w, h), Image.Resampling.LANCZOS)
+            atlas.paste(cell, (slot % cols * w, slot // cols * h))
+    atlas.save(output / 'archer-shot.webp', lossless=True, method=6)
+    manifest = {'sourceFrames': list(SHOT_KEYS), 'cell': [w, h], 'columns': cols, 'pivot': [px, py],
+                'sourceFps': 24, 'scale': .765, 'sourceSha256': FILES[name]}
+    (output / 'archer-shot.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
 def pack_props(sources, output):
     # One 2x2 atlas; register each isolated silhouette at bottom center.
     with Image.open(sources / 'props-master.jpg') as original:
@@ -244,6 +277,7 @@ def pack(sources, output):
     pack_jump(sources, output)
     pack_cast(sources, output)
     pack_thrust(sources, output)
+    pack_shot(sources, output)
     pack_props(sources, output)
     for key, sha in DECKS.items():
         source = sources / f'{key}-master.jpg'

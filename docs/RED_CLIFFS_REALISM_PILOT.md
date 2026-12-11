@@ -46,7 +46,7 @@ Two Grok subscription requests produced the remaining four enemy references, two
 | `spear-archer-master.jpg` | Slate lamellar spearman and russet bowman with quiver. | `99ac346947c8c5bd81e9f514645e0edadd93ec9fe575de5af52358eefe5b7d25` |
 | `brute-yu-jin-master.jpg` | Heavy infantry in broad iron shoulder plates and Yu Jin with crested helmet and crimson cloak. | `0227bc75b53cbedb0f6c5fac75f6d0714a7f05ff39daf20a045a35373cf043ff` |
 
-Distinct neutral portraits replace the stylized enemy bodies on every deck. The Sword Soldier and Spearman have dedicated signature attacks below. Other enemy actions and locomotion use pose transforms rather than distinct walk, strike, or bow-draw footage. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
+Distinct neutral portraits replace the stylized enemy bodies on every deck. The Sword Soldier, Spearman and Archer have dedicated signature attacks below. Other enemy actions and locomotion use pose transforms rather than distinct clips. Compare the [actual game captures](../artifacts/red-cliffs/cast-comparison.png) before and after on the same fleet backgrounds.
 
 ### Sword Soldier sweep
 
@@ -67,6 +67,19 @@ The Muse run `muse-mxigh3y0-b6runn` timed out without a retrievable result and w
 | --- | --- |
 | `spearman-thrust-grok-ref.webp` | `cd85bb9704c5a73f7199cab9a4c6adbf40b9f7f50092226b54ec62b1d0dddf93` |
 | `spearman-thrust-grok.mp4` | `690cf436b3c94ef13fc4b54d13bc6c51940f2c6c0288e7a1a6eddaab24072069` |
+
+### Archer shot
+
+Three Grok Imagine Video 1.5 takes decoded to 97 frames at 736×400. The first cropped the raised bow; the second cropped the bow and replaced the realistic costume with a cartoon. The third preserved the photographic style but cropped the lead boot during the shot. The atlas keeps only frames with full bow clearance and replaces the cropped boot area with the intact, planted boots from frame 5, blending at the ankles. It holds the drawn pose through the end of startup and releases at the existing arrow spawn tick. The projectile render starts at bow height; its simulation lane and damage are unchanged.
+
+| Source | SHA-256 |
+| --- | --- |
+| `archer-shot-grok.mp4` (rejected) | `11a4e800dcadc7522531bc8f69ff2df2be71f474fabf67d0a845df2c6e25619c` |
+| `archer-shot-grok-2.mp4` (rejected) | `caaee710e9e72b80f38e644f54d97048c291bc3305924e444f49a22fb54636d7` |
+| `archer-shot-film-ref.webp` | `42a9d8ca8e9c1dd5d9fe629d916e69aba87b1bdfb6dc516f28f86abd6d0068d1` |
+| `archer-shot-grok-3.mp4` (selected keys) | `4178dbcd537ef5fc06b3bd677e7c28b4dc0d359d506e74495e91673d2cc3fa30` |
+
+The accepted brief asked for a locked wide shot, a compact bow, and raise, aim, release and lowering against solid blue. [Matched Archer Deck captures](../artifacts/red-cliffs/archer-comparison.png).
 
 ### Guan Yu grapple
 
@@ -109,7 +122,8 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Guan Yu combo follow-ups, dash, jump attacks, Dragon Cleave, knockdown, get-up and defeat | Always use realistic textures. Dash retimes the walk; strikes retime the jab with move-specific pose transforms; falls and get-up use the guard cutout. No dedicated clips for these actions yet. [Matched browser captures](../artifacts/red-cliffs/motion-style-final-comparison.png). |
 | Sword Soldier attack | Eight textured fallback poses, tested from windup through recovery in development and production. |
 | Spearman thrust | Twelve keyed video poses, including planted windup, extension and retraction. [Matched Gangplank captures](../artifacts/red-cliffs/spear-comparison.png). |
-| Infantry and boss locomotion and reactions; Archer, Brute and Yu Jin attacks | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
+| Archer shot | Twelve keyed video poses with planted-foot repair. Raise, hold, release, and lowering share a single anchor. |
+| Infantry and boss locomotion and reactions; Brute and Yu Jin attacks | Neutral cutouts with pose transforms. Dedicated animations are still owed. |
 
 ## Review
 

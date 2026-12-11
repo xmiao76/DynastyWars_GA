@@ -1,0 +1,28 @@
+{
+  "sourceFrames": [
+    5,
+    8,
+    12,
+    15,
+    17,
+    35,
+    39,
+    49,
+    70,
+    83,
+    87,
+    95
+  ],
+  "cell": [
+    160,
+    208
+  ],
+  "columns": 4,
+  "pivot": [
+    55,
+    203
+  ],
+  "sourceFps": 24,
+  "scale": 0.765,
+  "sourceSha256": "4178dbcd537ef5fc06b3bd677e7c28b4dc0d359d506e74495e91673d2cc3fa30"
+}

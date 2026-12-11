@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-10 — Issue #1: Archer aim and release
+
+- Animated the Archer’s bow raise, held aim, release, and lowering with twelve keys from the third Grok take. The first two takes failed bow clearance or art consistency. Retained the intact guard boots and repaired the lower crop; the projectile now draws from the bow without changing the hit lane or damage. Reviewed [matched live encounter captures](artifacts/red-cliffs/archer-comparison.png) against `2c44c3e`.
+- Typecheck, lint, 25 focused tests, 17 Chromium checks and three Firefox production smoke tests passed (seven development-only fixtures skipped in Chromium production). Legacy vision 5/5, legacy production 18/18, and the standalone build passed. All 24 assets reproduced byte-identically.
+- The replacement Muse account accepted a Brute request, but the tool timed out before confirming a clip (`muse-mxihpx61-9glm0p`). Did not resubmit that Muse request. A separate Grok take was retrieved for review. No push or deployment.
+
 ### 2026-12-10 — Issue #1: Spearman signature thrust and second-browser smoke check
 
 - The Spearman now plants, thrusts, and retracts using twelve registered keys from a fully decoded Grok clip. The reach and active ticks are unchanged; the isolated live Gangplank fight verifies the same 12-HP damage and ordered windup, contact and recovery. Reviewed [matched in-game captures](artifacts/red-cliffs/spear-comparison.png). The Muse attempt timed out without a confirmed clip; provenance and the excluded frames are documented. All 22 packaged files rebuilt byte-identically.
