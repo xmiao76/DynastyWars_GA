@@ -106,12 +106,32 @@ panel.addEventListener('click',e=>{
 })
 mute.addEventListener('click',()=>{sound.unlock(); toggleMute()})
 pause.addEventListener('click',doPause)
-const bootError = () => show('error',`<article class="card"><p class="eyebrow">LOAD ERROR</p><h2>The fleet could not load</h2><p>Reload from a local HTTP server or try a modern desktop browser with canvas support.</p>${options(()=>button('Reload',()=>location.reload()))}</article>`,true)
-const bootTimeout = window.setTimeout(bootError,12000)
+const loadMeter = get('fleet-load') as HTMLProgressElement
+const loadCount = get('fleet-load-count')
+let bootTimeout = 0
+function bootError(message: string) {
+  if (screen !== 'loading') return
+  window.clearTimeout(bootTimeout)
+  show('error',`<article class="card"><p class="eyebrow">LOAD ERROR</p><h2>The fleet could not load</h2><p id="fleet-load-error"></p><p>Reload from a local HTTP server or try a modern desktop browser with canvas support.</p>${options(()=>button('Reload',()=>location.reload()))}</article>`,true)
+  get('fleet-load-error').textContent = message
+}
+function watchBoot() {
+  window.clearTimeout(bootTimeout)
+  bootTimeout = window.setTimeout(() => bootError('Artwork loading stopped responding.'),12000)
+}
+watchBoot()
 try {
   launch(get('battlefield'), {
     current:()=>run,
     ready:()=>{ window.clearTimeout(bootTimeout); if(screen==='loading') title() },
+    loading:(loaded,total)=>{
+      if (screen !== 'loading') return
+      loadMeter.max = total
+      loadMeter.value = loaded
+      loadCount.textContent = `${loaded} / ${total} images loaded`
+      watchBoot()
+    },
+    failed:(asset)=>bootError(`Could not load ${asset}.`),
     update:(ms)=>{
       if(!run || screen!=='playing') return
       const r=run
@@ -132,4 +152,4 @@ try {
       if(r.status==='victory') results(r)
     },
   })
-} catch { window.clearTimeout(bootTimeout); bootError() }
+} catch { bootError('The canvas renderer could not start.') }

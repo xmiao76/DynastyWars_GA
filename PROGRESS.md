@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Artwork loading and audio verification
+
+- The boot screen now counts decoded images and names a deck if its artwork fails to load. The watchdog measures time without progress rather than total startup time; the error screen offers Reload. Reviewed [matched static-build captures](artifacts/red-cliffs/boot-comparison.png) with one deck delayed and then unavailable. The audio browser case verifies that Web Audio stays off before interaction, starts afterward, and stops scheduling notes while muted. It does not judge sound quality.
+- Corrected the development test to intercept Phaser’s image request rather than Vite’s URL-import module. Typecheck, lint, 27 focused tests, 30 standalone browser checks (11 intentional production skips), legacy visual 5/5, legacy production 18/18, and the standalone build passed. Dedicated character motion, human playthroughs, listening checks and pacing calibration remain open.
+
 ### 2026-12-11 — Issue #1: pummel, throw flight, and landing
 
 - Synchronized Guan Yu’s reach and the held soldier’s recoil on pummel, added release follow-through, and kept the victim’s orientation continuous from flight into knockdown. Both actors still use transformed realistic art, not a new paired clip. The browser check verifies the 13-HP pummel, original throw velocity and lift, and painted rotation and landing in both facings. Reviewed [paired captures](artifacts/red-cliffs/paired-grapple-comparison.png). The automated Arcade and two Remix clears match the previous timings and results.

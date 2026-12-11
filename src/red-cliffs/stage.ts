@@ -1,11 +1,14 @@
 import Phaser from 'phaser'
-import { chooseDeck, crossingPose, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
+import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
 import { DECK_PLATES, paintArcherShot, paintBossAction, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
 
-export type StagePort = { current: () => Run | undefined; update: (ms: number) => void; ready: () => void }
+export type StagePort = {
+  current: () => Run | undefined; update: (ms: number) => void; ready: () => void;
+  loading: (loaded: number, total: number) => void; failed: (asset: string) => void;
+}
 type Particle = { x: number; y: number; d: number; s: number }
 type FX = Event & { time: number }
 export function launch(parent: HTMLElement, port: StagePort) {
@@ -25,13 +28,23 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const r = random(303)
       this.embers = Array.from({ length: 73 }, () => ({ x: r()*WIDTH, y: r()*HEIGHT, d: r(), s: r() }))
     }
+    private readonly assets = [
+      ...Object.entries(REALISM_FILES).map(([name, url]) => ({ key: `realism:${name}`, url, label: 'character or prop artwork' })),
+      ...DECK_PLATES.map(({url}, i) => ({ key: `deck:${i}`, url, label: `${DECKS[i]!.name} artwork` })),
+    ]
     preload() {
-      for (const [name, url] of Object.entries(REALISM_FILES)) this.load.image(`realism:${name}`, url)
-      DECK_PLATES.forEach(({url}, index) => this.load.image(`deck:${index}`, url))
+      const total = this.assets.length
+      let loaded = 0
+      port.loading(0,total)
+      this.load.on(Phaser.Loader.Events.FILE_COMPLETE, () => port.loading(++loaded,total))
+      this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
+        port.failed(this.assets.find(asset => asset.key === file.key)?.label ?? 'fleet artwork')
+      })
+      for (const {key,url} of this.assets) this.load.image(key,url)
     }
     create() {
-      if (Object.keys(REALISM_FILES).some(name => !this.textures.exists(`realism:${name}`)) ||
-          DECK_PLATES.some((_, index) => !this.textures.exists(`deck:${index}`))) return
+      const missing = this.assets.find(asset => !this.textures.exists(asset.key))
+      if (missing) { port.failed(missing.label); return }
       for (const plate of [this.back, this.approach]) { plate.width=WIDTH*2; plate.height=HEIGHT*2 }
       this.seam.width=TRAVEL_OVERLAP*2; this.seam.height=HEIGHT*2
       this.texture = this.textures.createCanvas('fleet-art', WIDTH*2, HEIGHT*2)!
