@@ -25,6 +25,6 @@ npx playwright install chromium firefox
 npm run red-cliffs:browser
 ```
 
-The browser suite owns ports 5177 and 4321. The build is static and needs no service credentials. Cloudflare Pages deployment is an owner-only step; use `dist/red-cliffs/` as the upload directory. To test without changing production, use the **Preview** environment.
+The browser suite owns ports 5177 and 4321. The build is static and needs no service credentials. For Cloudflare Pages, use `dist/red-cliffs/` as the upload directory. The coding agent may deploy to a temporary or version-specific preview URL for verification, but may deploy to the live URL only on the author’s explicit instruction. See the [deployment policy](requirement.md#8-browser-presentation-verification-and-handoff).
 
 See the [requirements](requirement.md), [asset provenance and packer instructions](docs/RED_CLIFFS_REALISM_PILOT.md), and [progress log](PROGRESS.md).
