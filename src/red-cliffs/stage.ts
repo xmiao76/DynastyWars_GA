@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, entrancePose, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintDeckFire, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, entrancePose, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintDeckFire, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSoldierRecoil, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { line, oval, path, random, TAU } from './scenery'
@@ -211,7 +211,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
           return
         }
         const held = run.grip === f
-        if (f.role === 'sword' && !held && (paintSwordSweep(c,this.photo('swordSweep'),f) || paintEnemyWalk(c,this.photo('soldierWalk'),f))) return
+        if (f.role === 'sword' && !held && (paintSoldierRecoil(c,this.photo('soldierRecoil'),f) || paintSwordSweep(c,this.photo('swordSweep'),f) || paintEnemyWalk(c,this.photo('soldierWalk'),f))) return
         if (f.role === 'spear' && !held && (paintSpearThrust(c,this.photo('thrust'),f) || paintEnemyWalk(c,this.photo('spearWalk'),f))) return
         if (f.role === 'archer' && !held && (paintArcherShot(c,this.photo('shot'),f) || paintEnemyWalk(c,this.photo('archerWalk'),f))) return
         if (f.role === 'brute' && (paintBruteCrush(c,this.photo('crush'),f) || paintEnemyWalk(c,this.photo('bruteWalk'),f))) return

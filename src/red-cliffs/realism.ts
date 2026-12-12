@@ -5,6 +5,7 @@ import reachUrl from './realism/guan-yu-reach.webp?url'
 import jumpUrl from './realism/guan-yu-jump.webp?url'
 import jumpText from './realism/guan-yu-jump.json?raw'
 import soldierUrl from './realism/soldier.webp?url'
+import soldierRecoilUrl from './realism/soldier-recoil.webp?url'
 import swordSweepUrl from './realism/soldier-sweep.webp?url'
 import spearUrl from './realism/spearman.webp?url'
 import thrustUrl from './realism/spearman-thrust.webp?url'
@@ -57,7 +58,7 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
+export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl, soldierRecoil: soldierRecoilUrl,
   spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, deckFire: deckFireUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 export function paintArrow(c: CanvasRenderingContext2D, image: CanvasImageSource, arrow: Arrow) {
@@ -256,6 +257,19 @@ export function swordSweepFrame(tick: number) {
   if (tick < start) return tick < start * .4 ? 0 : tick < start * .7 ? 1 : tick < start - 3 ? 2 : 3
   if (tick < start + active) return tick === start ? 4 : 5
   return tick < start + active + end * .5 ? 6 : 7
+}
+
+export function paintSoldierRecoil(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (f.role !== 'sword' || !f.stun || f.action || f.down || f.dead || f.thrown || f.z) return false
+  // Use the existing stun clock. Hit-stop holds the contact key without a separate timer.
+  const elapsed = 20 - f.stun
+  const key = elapsed < 2 ? 0 : elapsed < 5 ? 1 : elapsed < 9 ? 2 : elapsed < 13 ? 3 : elapsed < 17 ? 4 : 5
+  const w = 326, h = 424, sx = 86 / 274, sy = 129 / 410
+  c.save(); c.translate(f.x,f.y); c.scale(f.face * sx,sy)
+  // The base cutout starts at (38, 8) inside every cell; keep its guard registration.
+  c.drawImage(image,key%3*w,Math.floor(key/3)*h,w,h,-35/sx-38,-128/sy-8,w,h)
+  c.restore()
+  return true
 }
 
 export function paintSwordSweep(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {

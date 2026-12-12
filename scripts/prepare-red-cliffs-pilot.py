@@ -482,6 +482,33 @@ def pack_props(sources, output):
     mast.save(output / 'fallen-mast.webp', lossless=True, method=6)
 
 
+def pack_soldier_recoil(soldier, output):
+    """Shape a grounded upper-body recoil while retaining the original boots and palette."""
+    w, h, margin = 326, 424, 38
+    plate = Image.new('RGBA', (w, h))
+    plate.paste(soldier, (margin, 8))
+    sheet = Image.new('RGBA', (w * 3, h * 2))
+    # Use a smooth row mesh to keep the cape and sword attached to the guard.
+    # The mesh leaves boot coordinates fixed; root motion comes only from the game.
+    for key, (shift, squash) in enumerate(((18, 4), (46, 16), (58, 23), (36, 16), (18, 8), (7, 3))):
+        mesh = []
+        def inverse_edge(y):
+            t = np.clip((333 - y) / 265, 0, 1)
+            weight = t * t * (3 - 2 * t)
+            return shift * weight, y - squash * weight
+        for y in range(0, h, 4):
+            end = min(y + 4, h)
+            x1, y1 = inverse_edge(y)
+            x2, y2 = inverse_edge(end)
+            mesh.append(((0, y, w, end), (x1, y1, x2, y2, w + x2, y2, w + x1, y1)))
+        cell = plate.transform((w, h), Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
+        bounds = cell.getchannel('A').getbbox()
+        if not bounds or min(bounds[0], bounds[1], w - bounds[2], h - bounds[3]) < 2:
+            raise ValueError(f'Soldier recoil cell {key} clips: {bounds}')
+        sheet.paste(cell, (key % 3 * w, key // 3 * h))
+    sheet.save(output / 'soldier-recoil.webp', lossless=True, method=6)
+
+
 def pack_deck_fire(source, output):
     """Reuse the deck plate's flame detail, with no ship or rail in the sprite."""
     with Image.open(source) as original:
@@ -530,7 +557,9 @@ def pack(sources, output):
         atlas.save(output / 'guan-yu-jab.webp', lossless=True, method=6)
     with Image.open(sources / 'soldier-master.jpg') as original:
         soldier = matte(original).crop((413, 4, 960, 824))
-        soldier.resize((274, 410), Image.Resampling.LANCZOS).save(output / 'soldier.webp', lossless=True, method=6)
+        soldier = soldier.resize((274, 410), Image.Resampling.LANCZOS)
+        soldier.save(output / 'soldier.webp', lossless=True, method=6)
+        pack_soldier_recoil(soldier, output)
         pack_sword_rig(original, output)
     with Image.open(sources / 'guan-yu-reach-master.jpg') as original:
         reach = matte(original).crop((250, 8, 1070, 824))

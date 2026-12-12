@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Sword Soldier grounded recoil
+
+- Added six mesh-warped poses from the original guard cutout. The existing stun counter selects contact, recoil, and settling poses without moving the boots relative to the fighter’s ground position. Holds, knockdowns, throws, and deaths still use their existing poses. The mirrored jab fixture observes distinct drawn cells without changing the 17-HP hit or stun window. Reviewed the [matched Prow captures](artifacts/red-cliffs/soldier-recoil-comparison.png).
+- Muse task `muse-mxjyinux-9h30nw` timed out after submission; no video was confirmed, used, or resubmitted. This pass is derived from a still, not a dedicated acting clip. The new atlas reproduced byte for byte; the other 44 packaged assets were unchanged.
+- Typecheck, lint, 29 focused tests, 41 Chromium/Firefox checks (22 intentional production skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Burning Deck fire artwork
 
 - Replaced flat flame shapes with a five-frame loop built from a masked crop of the existing Burning Deck plate. The two patches flicker at separate phases over soft deck glows. This is motion applied to still artwork, not video. The focused browser check confirmed both patches draw at their authored anchors, the hero takes no damage just outside the lane, and the original 7-HP hit still occurs inside it. Reviewed [matched Burning Deck captures](artifacts/red-cliffs/fire-comparison.png). All 44 prepared assets, including the new flame atlas, reproduced byte for byte.
