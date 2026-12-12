@@ -100,7 +100,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       const items = [
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x-pan,p.y,age)})),
         ...incoming.props.map(([kind,px,py])=>({y:py,paint:()=>paintProp(c,this.photo('props'),kind,px+TRAVEL_SPAN-pan,py,age)})),
-        {y,paint:()=>paintHero(c,this.photo('atlas'),this.photo('walk'),hero)},
+        {y,paint:()=>paintHero(c,this.photo('atlas'),this.photo('walk'),this.photo('opening'),hero)},
       ].sort((a,b)=>a.y-b.y)
       shadow(c,hero)
       for (const item of items) item.paint()
@@ -149,7 +149,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
       if (!run) {
         // Use the same registered guard frame on the title and on the deck.
         c.save(); c.translate(-518,-324); c.scale(2.32,2.32)
-        const titleFigure = newWindowHero(); shadow(c,titleFigure); paintHero(c,this.photo('atlas'),this.photo('walk'),titleFigure)
+        const titleFigure = newWindowHero(); shadow(c,titleFigure); paintHero(c,this.photo('atlas'),this.photo('walk'),this.photo('opening'),titleFigure)
         c.restore(); this.texture.refresh(); return
       }
       if (deck===3) {
@@ -208,7 +208,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         }
         if (f.role === 'hero') {
           if (!paintGrapple(c,this.photo('reach'),f,run.grip,launched) && !paintHeavy(c,this.photo('heavy'),f) && !paintRise(c,this.photo('rise'),f) && !paintJump(c,this.photo('jump'),f)) {
-            paintHero(c,this.photo('atlas'),this.photo('walk'),f)
+            paintHero(c,this.photo('atlas'),this.photo('walk'),this.photo('opening'),f)
           }
           return
         }

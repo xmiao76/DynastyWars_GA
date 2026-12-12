@@ -95,8 +95,10 @@ describe('combat',()=>{
   it('respects other lanes, aerial height, and whiff recovery',()=>{
     const {r,h,f}=first();f.x=h.x+65;f.y+=35
     r.step(strike);advance(r,12);expect(f.hp).toBe(f.maxHp);expect(h.action?.name).toBe('jab')
-    advance(r,27);f.y=h.y;f.z=80;f.vz=8;r.step(strike);advance(r,18);expect(f.hp).toBe(f.maxHp);expect(h.action).toBeDefined()
-    advance(r,20);expect(h.action).toBeUndefined()
+    advance(r,27);f.y=h.y;f.z=80;f.vz=8;r.step(strike)
+    const {start, active, end} = MOVES.jab
+    advance(r,start+active+end-1);expect(f.hp).toBe(f.maxHp);expect(h.action?.name).toBe('jab')
+    r.step();expect(h.action).toBeUndefined()
   })
   it('pays once for a group cleave, never drops below 1 HP and does not charge a miss',()=>{
     const {r,h,f}=first();h.hp=5;f.x=h.x+60; const other={...f,id:45,x:h.x-60};r.enemies.push(other)

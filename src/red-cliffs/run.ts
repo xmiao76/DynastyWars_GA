@@ -8,7 +8,7 @@ type AttackName = 'jab' | 'slash' | 'rise' | 'heavy' | 'dash' | 'chop' | 'airSla
 type AttackSpec = { start: number; active: number; end: number; reach: number; lane: number; damage: number; push: number; stop: number; armor?: boolean; ranged?: boolean }
 const attack = (start: number, active: number, end: number, reach: number, lane: number, damage: number, push: number, stop = 4): AttackSpec => ({ start, active, end, reach, lane, damage, push, stop })
 export const MOVES: Record<AttackName, AttackSpec> = {
-  jab: attack(7,5,11,108,23,17,9), slash: attack(9,6,13,116,26,21,11),
+  jab: attack(5,5,8,108,23,17,9), slash: attack(9,6,13,116,26,21,11),
   rise: attack(10,7,14,128,28,27,13,5), heavy: attack(12,8,21,137,30,36,39,7),
   dash: attack(7,8,20,137,27,31,41,6), chop: attack(8,10,16,106,24,32,29,6), airSlash: attack(7,11,16,127,27,27,23,5),
   cleave: attack(8,12,25,146,41,36,43,8), sword: attack(24,5,21,71,18,9,14),

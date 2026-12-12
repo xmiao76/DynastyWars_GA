@@ -18,7 +18,7 @@ test('Guan Yu uses realistic sprites for every previously uncovered state', asyn
     Object.assign(window, { heroDraws })
     const original = CanvasRenderingContext2D.prototype.drawImage
     CanvasRenderingContext2D.prototype.drawImage = function (image: CanvasImageSource, ...args: number[]) {
-      if (image instanceof HTMLImageElement && [2512, 1456, 410, 2280, 1368].includes(image.naturalWidth)) {
+      if (image instanceof HTMLImageElement && [2512, 1456, 410, 2280, 1368, 1536].includes(image.naturalWidth)) {
         const m = this.getTransform()
         heroDraws.push({ face: Math.sign(m.a), x: args[0] ?? 0, y: args[1] ?? 0, width: image.naturalWidth })
       }

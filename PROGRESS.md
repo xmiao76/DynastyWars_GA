@@ -4,6 +4,13 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-12 — Issue #1: Faster opening slash
+
+- Replaced the thrust-like opening strike with six newly generated still poses: high windup, a waist-level cut, low follow-through, and return to guard. The other strikes that borrowed the old jab art now borrow the new sweep; the rising slash and heavy finisher keep their own motion. The original guard and walk remain unchanged. The keyed atlas and registration metadata reproduced byte for byte.
+- Contact moved from simulation tick 7 to 5, and the full action from 23 to 18 ticks. The 17-HP hit, active window, reach, lane, push, hit-stop, and J+K chord are unchanged. Both facings passed the focused draw and damage checks; reviewed the [before/after Prow phases](artifacts/red-cliffs/opening-slash-comparison.png). The first focused run exposed an old fixed-duration whiff assertion; it now checks that the action is locked through the last recovery tick and ends on the next one.
+- The automated planner clears Arcade in 2:22 (score 6,071; one continue), Remix 123 in 1:57 (6,551; no continues), and Remix 456 in 1:53 (6,311; no continues). These are simulation results, not human pacing evidence.
+- Typecheck, lint, 30 focused tests, 43 Chromium/Firefox browser checks (24 intentional development-only skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. All 48 prepared art outputs reproduced byte for byte. No push or deployment.
+
 ### 2026-12-12 — Issue #1: Grapple contact alignment
 
 - Registered Guan Yu’s palm to the victim’s collar during the hold, pummel, and release tick, instead of estimating a different target for each sprite. The rendered victim tilts more gently at launch before rotating into the existing landing. The palm disengages after release; it does not chase the airborne figure. No grab range, damage, hit-stop, launch trajectory, or landing timing changed.

@@ -44,7 +44,7 @@ test('title → ready → Arcade, real keyboard contact, pause/focus reset, and 
   await expect(page.getByRole('heading', {name:/Red Cliffs Ablaze/i})).toBeVisible()
   if (production) expect(await page.evaluate(()=>('__redCliffsVerify' in window))).toBe(false)
   await page.locator('canvas').waitFor()
-  for (const name of ['guan-yu-jab', 'guan-yu-walk', 'guan-yu-jump', 'guan-yu-reach', 'guan-yu-heavy', 'soldier', 'soldier-walk', 'soldier-sweep', 'spearman', 'spearman-thrust', 'archer', 'archer-shot', 'brute', 'brute-crush', 'yu-jin', 'yu-jin-charge', 'fleet-props', 'prow']) {
+  for (const name of ['guan-yu-jab', 'guan-yu-opening', 'guan-yu-walk', 'guan-yu-jump', 'guan-yu-reach', 'guan-yu-heavy', 'soldier', 'soldier-walk', 'soldier-sweep', 'spearman', 'spearman-thrust', 'archer', 'archer-shot', 'brute', 'brute-crush', 'yu-jin', 'yu-jin-charge', 'fleet-props', 'prow']) {
     expect([...assets].some(path => new RegExp(`/\\b${name}(?:-[^/]+)?\\.webp$`).test(path)), name).toBe(true)
   }
   await page.evaluate(async()=>{await document.fonts.load('19px "Cliffs CJK"','赤壁烽火');await document.fonts.ready})

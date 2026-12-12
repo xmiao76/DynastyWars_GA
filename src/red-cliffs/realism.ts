@@ -1,4 +1,6 @@
 import atlasUrl from './realism/guan-yu-jab.webp?url'
+import openingUrl from './realism/guan-yu-opening.webp?url'
+import openingText from './realism/guan-yu-opening.json?raw'
 import walkUrl from './realism/guan-yu-walk.webp?url'
 import walkText from './realism/guan-yu-walk.json?raw'
 import reachUrl from './realism/guan-yu-reach.webp?url'
@@ -59,7 +61,7 @@ export const DECK_PLATES = [
   { url: foredeckUrl, top: 0, rail: 545, bottom: 832, floor: 341 },
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
-export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl, soldierRecoil: soldierRecoilUrl,
+export const REALISM_FILES = { atlas: atlasUrl, opening: openingUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl, soldierRecoil: soldierRecoilUrl,
   spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, deckFire: deckFireUrl, mast: mastUrl, heavy: heavyUrl, rise: riseUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 export function paintArrow(c: CanvasRenderingContext2D, image: CanvasImageSource, arrow: Arrow) {
@@ -101,6 +103,7 @@ const enemyRect = {
 } as const
 type Atlas = { cell: [number, number]; pivot: [number, number]; columns: number; scale: number }
 const atlas = JSON.parse(atlasText) as Atlas
+const opening = JSON.parse(openingText) as Atlas
 const walk = JSON.parse(walkText) as Atlas & { cycleTicks: number; sourceFrames: number[] }
 const jump = JSON.parse(jumpText) as Atlas
 const thrust = JSON.parse(thrustText) as Atlas
@@ -123,12 +126,11 @@ export function walkFrame(motion: number) {
   return Math.floor((motion % WALK_CYCLE_TICKS) * walk.sourceFrames.length / WALK_CYCLE_TICKS)
 }
 
-/** Contact at the first active tick; reverse the same uncut source span for recovery. */
-export function jabFrame(tick: number) {
-  const { start, active, end } = MOVES.jab
-  if (tick < start) return Math.max(0, Math.min(6, Math.floor(tick * 7 / start)))
-  if (tick < start + active) return 7
-  return Math.max(0, 7 - Math.ceil((tick - start - active + 1) * 7 / end))
+export function openingSlashFrame(tick: number, move: keyof typeof MOVES = 'jab') {
+  const { start, active, end } = MOVES[move]
+  if (tick < start) return tick < 2 ? 0 : 1
+  if (tick < start + active) return tick < start + 2 ? 2 : 3
+  return tick < start + active + end / 2 ? 4 : 5
 }
 
 // Contact styling for moves without dedicated footage. Keep the original
@@ -138,12 +140,12 @@ const heroContact = {
   chop: [.27, .14], airSlash: [.15, .19], cleave: [.25, .22],
 } as const
 
-export function paintHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSource, walkImage: CanvasImageSource, f: Fighter) {
+export function paintHero(c: CanvasRenderingContext2D, guard: CanvasImageSource, walkImage: CanvasImageSource, slashImage: CanvasImageSource, f: Fighter) {
   const fallen = !!(f.down || f.dead)
   const action = fallen || f.stun || f.action?.release ? undefined : f.action
   const walking = f.moving && !action && !f.action?.release && !f.stun && !fallen && !f.z
-  const pack = walking ? walk : atlas
-  const frame = action ? jabFrame(action.name === 'jab' ? action.t : retimeJab(action)) : walking ? walkFrame(f.dash ? Math.floor(f.motion * 1.5) : f.motion) : 0
+  const pack = walking ? walk : action ? opening : atlas
+  const frame = action ? openingSlashFrame(action.t, action.name) : walking ? walkFrame(f.dash ? Math.floor(f.motion * 1.5) : f.motion) : 0
   const [w, h] = pack.cell
   const [px, py] = pack.pivot
   c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face, 1)
@@ -160,7 +162,7 @@ export function paintHero(c: CanvasRenderingContext2D, jabImage: CanvasImageSour
     c.transform(1, 0, -lean * weight, 1, 0, 0)
   }
   c.scale(pack.scale, pack.scale)
-  c.drawImage(walking ? walkImage : jabImage, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
+  c.drawImage(walking ? walkImage : action ? slashImage : guard, (frame % pack.columns) * w, Math.floor(frame / pack.columns) * h, w, h, -px, -py, w, h)
   c.restore()
 }
 
@@ -199,14 +201,6 @@ export function paintHeavy(c: CanvasRenderingContext2D, image: CanvasImageSource
   c.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, -x, -y, w, h)
   c.restore()
   return true
-}
-
-function retimeJab(action: NonNullable<Fighter['action']>) {
-  const { start, active, end } = MOVES[action.name]
-  const jab = MOVES.jab
-  if (action.t < start) return action.t / start * jab.start
-  if (action.t < start + active) return jab.start
-  return jab.start + jab.active + (action.t - start - active) / end * jab.end
 }
 
 /** Map existing jump velocity to the pose sequence. Physics owns all vertical travel. */

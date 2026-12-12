@@ -1,15 +1,16 @@
 import { expect, it } from 'vitest'
-import { archerShotFrame, bossChargeFrame, bruteCrushFrame, heavyFrame, jabFrame, jumpFrame, riseFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
+import { archerShotFrame, bossChargeFrame, bruteCrushFrame, heavyFrame, jumpFrame, openingSlashFrame, riseFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
 import { JUMP_SPEED, MOVES, Run } from '../../src/red-cliffs/run'
 
-it('uses one registered contact frame throughout the jab active window', () => {
+it('plays the opening cut through contact, follow-through and recovery in 18 ticks', () => {
   const { start, active, end } = MOVES.jab
-  const frames = Array.from({ length: start + active + end }, (_, tick) => jabFrame(tick))
-  expect(frames[0]).toBe(0)
-  expect(frames[start - 1]).toBeLessThan(7)
-  expect(frames.slice(start, start + active)).toEqual(Array(active).fill(7))
-  expect(frames.at(-1)).toBe(0)
-  expect([...new Set(frames)].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+  expect([start, active, end]).toEqual([5, 5, 8])
+  const frames = Array.from({length: start + active + end}, (_, tick) => openingSlashFrame(tick))
+  expect(frames).toEqual([0,0,1,1,1,2,2,3,3,3,4,4,4,4,5,5,5,5])
+  for (const move of ['slash','dash','chop','airSlash','cleave'] as const) {
+    expect(openingSlashFrame(MOVES[move].start,move)).toBe(2)
+    expect(openingSlashFrame(MOVES[move].start+MOVES[move].active-1,move)).toBe(3)
+  }
 })
 
 it('times the heavy downswing and low contact to the finisher without reversing recovery', () => {

@@ -539,6 +539,32 @@ def pack_deck_fire(source, output):
     sheet.save(output / 'deck-fire.webp', lossless=True, method=6)
 
 
+def pack_opening(sources, output):
+    name = 'guan-yu-opening-master.png'
+    sha = '9bf2adf00c182388ffe78d2a59741cf272f8182873446b7d61be52b5170a758c'
+    source = sources / name
+    if hashlib.sha256(source.read_bytes()).hexdigest() != sha:
+        raise ValueError(f'Wrong immutable source: {name}')
+    with Image.open(source) as original:
+        if original.size != (1536, 1024):
+            raise ValueError(f'Unexpected dimensions for {name}')
+        rgb = np.array(original.convert('RGB'), dtype=np.float32)
+    red, green, blue = rgb.transpose(2, 0, 1)
+    spill = blue - np.maximum(red, green)
+    # Ratio-based key rejects the darker blue corners and the blade's blue glow.
+    alpha = np.clip((.35 - spill / np.maximum(blue, 1)) / .19, 0, 1)
+    rgb[:, :, 2] -= np.maximum(0, spill - 7)
+    sheet = Image.fromarray(np.dstack((rgb, 255 * alpha)).round().astype(np.uint8))
+    for slot in range(6):
+        x, y = slot % 3 * 512, slot // 3 * 512
+        box = sheet.crop((x, y, x + 512, y + 512)).getchannel('A').getbbox()
+        if not box or min(box[0], box[1], 512 - box[2], 512 - box[3]) < 8 or not 449 <= box[3] <= 464:
+            raise ValueError(f'Opening slash cell {slot} is clipped or unregistered: {box}')
+    sheet.save(output / 'guan-yu-opening.webp', lossless=True, method=6)
+    manifest = {'cell': [512, 512], 'pivot': [212, 452], 'columns': 3, 'scale': .37, 'sourceSha256': sha}
+    (output / 'guan-yu-opening.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
 def pack(sources, output):
     for name, sha in FILES.items():
         if hashlib.sha256((sources / name).read_bytes()).hexdigest() != sha:
@@ -572,6 +598,7 @@ def pack(sources, output):
     manifest = {'sourceFrames': list(FRAMES), 'cell': [628, 432], 'columns': 4, 'pivot': [266, 427],
                 'sourceFps': 24, 'scale': .337, 'sourceSha256': FILES['guan-yu-jab-grok.mp4']}
     (output / 'guan-yu-jab.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    pack_opening(sources, output)
     pack_walk(sources, output)
     pack_jump(sources, output)
     pack_heavy(sources, output)
