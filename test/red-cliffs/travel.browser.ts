@@ -32,11 +32,12 @@ test('all five exits pan continuously, lock combat, and leave the camera reset o
     await expect(hud).toHaveAttribute('data-phase', 'travel')
     if (deck === 0) {
       await page.waitForFunction(() => (window.__redCliffsVerify?.read()?.travel?.ticks ?? 0) >= 24)
-      await stage.screenshot({path: info.outputPath('02-crossing.png')})
+      // Pause before taking evidence: a screenshot can consume the rest of the crossing.
       await page.keyboard.press('Escape')
       await expect(page.getByRole('heading', {name: 'Paused'})).toBeVisible()
       const held = await page.evaluate(() => window.__redCliffsVerify!.read()!.travel?.ticks)
       expect(held).toBeGreaterThanOrEqual(24)
+      await stage.screenshot({path: info.outputPath('02-crossing-paused.png')})
       await page.waitForTimeout(120)
       expect(await page.evaluate(() => window.__redCliffsVerify!.read()!.travel?.ticks)).toBe(held)
       await page.keyboard.press('Escape')

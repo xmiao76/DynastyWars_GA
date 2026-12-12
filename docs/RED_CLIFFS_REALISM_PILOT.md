@@ -151,6 +151,10 @@ The Grok image subscription supplied a rope-bound crimson pennant on blue (`sign
 
 The Grok image subscription supplied the rope-bound timber (`mast-master.jpg`, SHA-256 `ca2acff74d3f80c2bd7b0b70bb79018ffb4ee27cdd2738ca3606a446ee1ca840`). The pack checks the keyed silhouette for edge clearance and trims it into `fallen-mast.webp`. The game renders the growing shadow, accelerates and rotates the timber for the final 22 warning ticks, then depth-sorts the settling wreck with the fighters. The original impact tick, damage, and lane are unchanged. [Matched Burning Deck captures](../artifacts/red-cliffs/mast-comparison.png).
 
+### Burning Deck fire
+
+The five-cell `deck-fire.webp` atlas reuses a flame crop from the hash-verified `burning-deck-master.jpg`. The pack masks the crop and varies its bend across the five cells; these are textured poses from a still, not video frames. Each patch loops on the encounter clock, with a phase offset between the two patches and a soft glow on the planks. Damage, lane bounds and the mast schedule are unchanged. [Matched Burning Deck captures](../artifacts/red-cliffs/fire-comparison.png).
+
 ## Reproduce the shipping files
 
 ```sh

@@ -26,6 +26,7 @@ import foredeckUrl from './realism/foredeck.webp?url'
 import commandDeckUrl from './realism/command-deck.webp?url'
 import propsUrl from './realism/fleet-props.webp?url'
 import arrowUrl from './realism/fleet-arrow.svg?no-inline'
+import deckFireUrl from './realism/deck-fire.webp?url'
 import mastUrl from './realism/fallen-mast.webp?url'
 import heavyUrl from './realism/guan-yu-heavy.webp?url'
 import heavyText from './realism/guan-yu-heavy.json?raw'
@@ -57,7 +58,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
-  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
+  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, deckFire: deckFireUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 export function paintArrow(c: CanvasRenderingContext2D, image: CanvasImageSource, arrow: Arrow) {
   // Draw at bow height above the unchanged ground lane. The release offset
@@ -65,6 +66,19 @@ export function paintArrow(c: CanvasRenderingContext2D, image: CanvasImageSource
   const x = arrow.x + arrow.dir * Math.max(0, (arrow.life - 76) * 4.5)
   c.save(); c.translate(x, arrow.y - 103); c.scale(arrow.dir, 1)
   c.drawImage(image, -34, -3.5, 42, 7)
+  c.restore()
+}
+
+export function paintDeckFire(c: CanvasRenderingContext2D, image: CanvasImageSource, x: number, y: number, age: number, phase: number) {
+  const frame = (Math.floor(age / 5) + phase) % 5
+  c.save(); c.translate(x,y)
+  // The warm footprint stays on the deck, under the moving flame and fighters.
+  c.save(); c.scale(43,15)
+  const glow = c.createRadialGradient(0,0,0,0,0,1)
+  glow.addColorStop(0,'#ef77205c'); glow.addColorStop(.65,'#9e3a2053'); glow.addColorStop(1,'#80281800')
+  oval(c,glow,0,0,1,1)
+  c.restore()
+  c.drawImage(image,frame*128,0,128,112,-43,-51,86,57)
   c.restore()
 }
 

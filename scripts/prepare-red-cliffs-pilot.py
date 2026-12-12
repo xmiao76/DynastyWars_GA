@@ -482,6 +482,33 @@ def pack_props(sources, output):
     mast.save(output / 'fallen-mast.webp', lossless=True, method=6)
 
 
+def pack_deck_fire(source, output):
+    """Reuse the deck plate's flame detail, with no ship or rail in the sprite."""
+    with Image.open(source) as original:
+        crop = original.convert('RGB').crop((620, 296, 704, 370))
+    texture = np.asarray(crop, dtype=np.float32)
+    height, width = 112, 128
+    y, x = np.mgrid[0:height, 0:width].astype(np.float32)
+    rise = np.clip((101 - y) / 94, 0, 1)
+    sheet = Image.new('RGBA', (width * 5, height))
+    for frame in range(5):
+        phase = frame * 2 * np.pi / 5
+        bend = np.sin(rise * 4 + phase) * rise * 10
+        sx = np.clip(((x - bend - 64) * .72 + 42).astype(int), 0, crop.width - 1)
+        sy = np.clip(((1 - rise) * (crop.height - 3) + 2 * np.sin(phase + rise * 5)).astype(int),
+                     0, crop.height - 1)
+        rgb = texture[sy, sx]
+        # A broad base and irregular, narrower tongues toward the top.
+        edge = np.abs(x - 64 - bend) / (57 - 27 * rise)
+        envelope = np.clip((1 - edge) * 3, 0, 1)
+        hot = np.clip((rgb[:, :, 1] - 59 - 26 * rise) / 115, 0, 1)
+        base = np.clip((103 - y) / 10, 0, 1) * np.clip((y - 4) / 20, 0, 1)
+        alpha = 255 * envelope * hot * base
+        sprite = Image.fromarray(np.dstack((rgb, alpha)).round().astype(np.uint8))
+        sheet.paste(sprite, (width * frame, 0))
+    sheet.save(output / 'deck-fire.webp', lossless=True, method=6)
+
+
 def pack(sources, output):
     for name, sha in FILES.items():
         if hashlib.sha256((sources / name).read_bytes()).hexdigest() != sha:
@@ -536,6 +563,7 @@ def pack(sources, output):
             if original.size != (1248, 832):
                 raise ValueError(f'Unexpected dimensions for {source.name}')
             original.convert('RGB').save(output / f'{key}.webp', quality=88, method=6)
+    pack_deck_fire(sources / 'burning-deck-master.jpg', output)
 
 
 if __name__ == '__main__':

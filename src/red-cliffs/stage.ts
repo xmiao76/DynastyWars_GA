@@ -1,9 +1,9 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, entrancePose, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, entrancePose, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintDeckFire, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
-import { flame, line, oval, path, random, TAU } from './scenery'
+import { line, oval, path, random, TAU } from './scenery'
 
 export type StagePort = {
   current: () => Run | undefined; update: (ms: number) => void; ready: () => void;
@@ -153,10 +153,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         c.restore(); this.texture.refresh(); return
       }
       if (deck===3) {
-        for (const tile of FIRE) {
-          oval(c,'#752d1d99',tile.x,tile.y,42,14)
-          for (let i=0;i<7;i++) flame(c,tile.x-32+i*11,tile.y,16+8*Math.sin(i*2+age*.078),'#fda141',i+age*.065)
-        }
+        FIRE.forEach(({x,y},i) => paintDeckFire(c,this.photo('deckFire'),x,y,run.age,2*i))
         if (run.age >= MAST.warn && run.age < MAST.fall) {
           const p = (run.age - MAST.warn) / (MAST.fall - MAST.warn)
           const left = MAST.x - MAST.w / 2, top = MAST.y - MAST.lane

@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Burning Deck fire artwork
+
+- Replaced flat flame shapes with a five-frame loop built from a masked crop of the existing Burning Deck plate. The two patches flicker at separate phases over soft deck glows. This is motion applied to still artwork, not video. The focused browser check confirmed both patches draw at their authored anchors, the hero takes no damage just outside the lane, and the original 7-HP hit still occurs inside it. Reviewed [matched Burning Deck captures](artifacts/red-cliffs/fire-comparison.png). All 44 prepared assets, including the new flame atlas, reproduced byte for byte.
+- The first full browser run passed the fire check but exposed a race in the crossing test: taking the screenshot before pressing Escape let the crossing finish. The test now sends the same Escape key before taking the screenshot and verifies that the crossing tick stays fixed while paused. No crossing code changed.
+- Typecheck, lint, 29 focused tests, 40 Chromium/Firefox browser checks (21 intentional production skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. Automated scores and times were unchanged. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Visible enemy entrances
 
 - Added a short walk-in and fade during the final ticks of staggered enemy entry. The visible sprite approaches the authored spawn while the simulation keeps the enemy inactive and untargetable. The Prow test strikes through the incoming silhouette, observes the soldier remain at 43 HP during the delay, then confirms the same jab deals 17 HP on the original activation tick. Reviewed the [matched Prow captures](artifacts/red-cliffs/entrance-comparison.png).
