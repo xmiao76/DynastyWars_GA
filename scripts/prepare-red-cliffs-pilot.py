@@ -52,6 +52,8 @@ CHARGE_KEYS = ((97, 341, 394), (5, 320, 372), (9, 330, 380), (11, 342, 390),
 # Heavy combo finisher: blade raise, downswing, low contact, then the
 # usable part of the return (the take raises the blade again after key 88).
 HEAVY_KEYS = (2, 7, 12, 21, 40, 44, 46, 48, 50, 52, 56, 76, 82, 85, 88)
+# Reuse the same take's low-to-high return, with all blade tips inside frame.
+RISE_KEYS = (76, 79, 81, 83, 85, 87, 89, 91, 93)
 SOLDIER_WALK_KEYS = tuple(range(29, 57, 2))
 SPEARMAN_WALK_KEYS = ((42, 348, 368), (45, 347, 368), (48, 347, 368), (51, 342, 366),
                      (54, 347, 368), (57, 357, 364), (60, 357, 364), (63, 360, 362),
@@ -166,19 +168,20 @@ def pack_heavy(sources, output):
     name = 'guan-yu-heavy-grok-1.mp4'
     w, h, cols = 456, 436, 5
     left, top = 108, 2
-    sheet = Image.new('RGBA', (w * cols, h * 3))
     with tempfile.TemporaryDirectory(prefix='heavy-', dir=sources) as tmp:
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-loglevel', 'error', '-i', str(sources / name),
                         '-map', '0:v:0', str(Path(tmp) / '%03d.png')], check=True)
-        for slot, frame in enumerate(HEAVY_KEYS):
-            with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
-                keyed = matte(decoded)
-            bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
-            if not bounds or not (left + 3 <= bounds[0] and top + 3 <= bounds[1] and
-                                  bounds[2] <= left + w - 3 and bounds[3] <= top + h - 3):
-                raise ValueError(f'Heavy frame {frame} clips or cannot be registered: {bounds}')
-            sheet.paste(keyed.crop((left, top, left + w, top + h)), (slot % cols * w, slot // cols * h))
-    sheet.save(output / 'guan-yu-heavy.webp', lossless=True, method=6)
+        for move, keys, columns in (('heavy', HEAVY_KEYS, cols), ('rise', RISE_KEYS, 3)):
+            sheet = Image.new('RGBA', (w * columns, h * ((len(keys) + columns - 1) // columns)))
+            for slot, frame in enumerate(keys):
+                with Image.open(Path(tmp) / f'{frame:03d}.png') as decoded:
+                    keyed = matte(decoded)
+                bounds = keyed.getchannel('A').point(lambda v: 255 if v > 180 else 0).getbbox()
+                if not bounds or not (left + 3 <= bounds[0] and top + 3 <= bounds[1] and
+                                      bounds[2] <= left + w - 3 and bounds[3] <= top + h - 3):
+                    raise ValueError(f'{move} frame {frame} clips or cannot be registered: {bounds}')
+                sheet.paste(keyed.crop((left, top, left + w, top + h)), (slot % columns * w, slot // columns * h))
+            sheet.save(output / f'guan-yu-{move}.webp', lossless=True, method=6)
     manifest = {'sourceFrames': list(HEAVY_KEYS), 'cell': [w, h], 'columns': cols, 'pivot': [202, 424],
                 'sourceFps': 24, 'scale': .537, 'sourceSha256': FILES[name]}
     (output / 'guan-yu-heavy.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')

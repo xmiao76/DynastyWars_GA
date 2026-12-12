@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-12 — Issue #1: Guan Yu rising slash
+
+- The Muse rising-slash request `muse-mxk6u729-d47p8a` timed out after submission without a confirmed file. It was not resubmitted. Grok returned `personal-team-blocked:spending-limit`. The new atlas instead extracts the low-to-high return already present in the original heavy-finisher video, with the same scale and ground origin. No new provider output was used.
+- The new sequence lowers the blade during windup, raises it through the original damage window, and settles from the high follow-through. The browser fixture reaches rising slash through the first two confirmed attacks rather than injecting the move. Reviewed the [matched Prow captures](artifacts/red-cliffs/rise-comparison.png) from both facings. The blade now crosses the target’s upper body at contact and continues upward rather than holding the jab pose. The extracted keys are softer than the jab art. The rise and heavy outputs reproduced byte for byte; the other 45 prepared assets were unchanged. No simulation rules were edited.
+- Typecheck, lint, 30 focused tests, 42 Chromium/Firefox checks (23 intentional production skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Sword Soldier grounded recoil
 
 - Added six mesh-warped poses from the original guard cutout. The existing stun counter selects contact, recoil, and settling poses without moving the boots relative to the fighter’s ground position. Holds, knockdowns, throws, and deaths still use their existing poses. The mirrored jab fixture observes distinct drawn cells without changing the 17-HP hit or stun window. Reviewed the [matched Prow captures](artifacts/red-cliffs/soldier-recoil-comparison.png).

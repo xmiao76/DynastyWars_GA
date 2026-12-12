@@ -31,6 +31,7 @@ import deckFireUrl from './realism/deck-fire.webp?url'
 import mastUrl from './realism/fallen-mast.webp?url'
 import heavyUrl from './realism/guan-yu-heavy.webp?url'
 import heavyText from './realism/guan-yu-heavy.json?raw'
+import riseUrl from './realism/guan-yu-rise.webp?url'
 import soldierWalkUrl from './realism/soldier-walk.webp?url'
 import soldierWalkText from './realism/soldier-walk.json?raw'
 import spearWalkUrl from './realism/spearman-walk.webp?url'
@@ -59,7 +60,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl, soldierRecoil: soldierRecoilUrl,
-  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, deckFire: deckFireUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
+  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, deckFire: deckFireUrl, mast: mastUrl, heavy: heavyUrl, rise: riseUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 export function paintArrow(c: CanvasRenderingContext2D, image: CanvasImageSource, arrow: Arrow) {
   // Draw at bow height above the unchanged ground lane. The release offset
@@ -133,7 +134,7 @@ export function jabFrame(tick: number) {
 // Contact styling for moves without dedicated footage. Keep the original
 // textured silhouette and two-handed prop; never switch to drawn characters.
 const heroContact = {
-  slash: [.18, .14], rise: [-.18, .12], dash: [.13, .23],
+  slash: [.18, .14], dash: [.13, .23],
   chop: [.27, .14], airSlash: [.15, .19], cleave: [.25, .22],
 } as const
 
@@ -169,6 +170,25 @@ export function heavyFrame(tick: number) {
   if (tick < start) return windup[Math.max(0, Math.min(windup.length - 1, Math.floor(tick * windup.length / start)))]!
   if (tick < start + active) return 8 + Math.min(1, Math.floor((tick - start) * 2 / active))
   return 10 + Math.min(4, Math.floor((tick - start - active) * 5 / end))
+}
+
+export function riseFrame(tick: number) {
+  const { start, active, end } = MOVES.rise
+  // Lower from guard, then cross the contact plane on the first active tick.
+  const windup = [4, 3, 2, 1, 0, 0, 0, 1, 2, 3]
+  if (tick < start) return windup[Math.max(0, Math.floor(tick * windup.length / start))]!
+  if (tick < start + active) return 4 + Math.floor((tick - start) * 5 / active)
+  return 8 - Math.min(4, Math.floor((tick - start - active) * 4 / (end - 1)))
+}
+
+export function paintRise(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
+  if (f.action?.name !== 'rise' || f.down || f.dead || f.stun) return false
+  const key = riseFrame(f.action.t)
+  const { cell: [w, h], pivot: [x, y], scale } = heavy
+  c.save(); c.translate(f.x, f.y - f.z); c.scale(f.face * scale, scale)
+  c.drawImage(image, key % 3 * w, Math.floor(key / 3) * h, w, h, -x, -y, w, h)
+  c.restore()
+  return true
 }
 
 export function paintHeavy(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {

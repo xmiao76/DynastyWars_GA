@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { archerShotFrame, bossChargeFrame, bruteCrushFrame, heavyFrame, jabFrame, jumpFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
+import { archerShotFrame, bossChargeFrame, bruteCrushFrame, heavyFrame, jabFrame, jumpFrame, riseFrame, spearThrustFrame, swordSweepFrame, walkFrame, WALK_CYCLE_TICKS } from '../../src/red-cliffs/realism'
 import { JUMP_SPEED, MOVES, Run } from '../../src/red-cliffs/run'
 
 it('uses one registered contact frame throughout the jab active window', () => {
@@ -21,6 +21,17 @@ it('times the heavy downswing and low contact to the finisher without reversing 
   expect(frames[start + active - 1]).toBe(9)
   expect(frames[start + active]).toBe(10)
   expect(frames.at(-1)).toBe(14)
+})
+
+it('uses the low-to-high blade arc on rise contact and returns to its opening pose', () => {
+  const {start, active, end} = MOVES.rise
+  expect(riseFrame(0)).toBe(4)
+  expect(riseFrame(start - 1)).toBe(3)
+  expect(riseFrame(start)).toBe(4)
+  const arc = Array.from({length:active}, (_, tick) => riseFrame(start + tick))
+  expect([...new Set(arc)]).toEqual([4,5,6,7,8])
+  expect(riseFrame(start + active)).toBe(8)
+  expect(riseFrame(start + active + end - 1)).toBe(4)
 })
 
 it('plays every video walk key in order and loops on the next simulation step', () => {
