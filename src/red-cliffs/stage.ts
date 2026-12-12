@@ -201,7 +201,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         if (f.role === 'sword' && !held && (paintSwordSweep(c,this.photo('swordSweep'),f) || paintInfantryWalk(c,this.photo('soldierWalk'),f))) return
         if (f.role === 'spear' && !held && (paintSpearThrust(c,this.photo('thrust'),f) || paintInfantryWalk(c,this.photo('spearWalk'),f))) return
         if (f.role === 'archer' && !held && (paintArcherShot(c,this.photo('shot'),f) || paintInfantryWalk(c,this.photo('archerWalk'),f))) return
-        if (f.role === 'brute' && paintBruteCrush(c,this.photo('crush'),f)) return
+        if (f.role === 'brute' && (paintBruteCrush(c,this.photo('crush'),f) || paintInfantryWalk(c,this.photo('bruteWalk'),f))) return
         if (f.role === 'boss' && (paintBossAction(c,this.photo('charge'),f) || paintBossSignal(c,this.photo('signalPose'),this.photo('signalFlag'),f,run.age))) return
         paintEnemy(c,this.photo(f.role),f,f.role,held ? run.hero : undefined)
       } })),

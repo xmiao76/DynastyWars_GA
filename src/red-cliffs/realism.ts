@@ -34,6 +34,8 @@ import spearWalkUrl from './realism/spearman-walk.webp?url'
 import spearWalkText from './realism/spearman-walk.json?raw'
 import archerWalkUrl from './realism/archer-walk.webp?url'
 import archerWalkText from './realism/archer-walk.json?raw'
+import bruteWalkUrl from './realism/brute-walk.webp?url'
+import bruteWalkText from './realism/brute-walk.json?raw'
 import signalFlagUrl from './realism/signal-flag.webp?url'
 import signalPoseUrl from './realism/yu-jin-signal.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
@@ -52,7 +54,7 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
-  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
+  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
@@ -83,6 +85,7 @@ const infantryWalk = {
   sword: JSON.parse(soldierWalkText) as WalkAtlas,
   spear: JSON.parse(spearWalkText) as WalkAtlas,
   archer: JSON.parse(archerWalkText) as WalkAtlas,
+  brute: JSON.parse(bruteWalkText) as WalkAtlas,
 }
 
 /** The deterministic movement counter stops on pauses and hit-stop. */
@@ -198,7 +201,7 @@ export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSour
 }
 
 export function paintInfantryWalk(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
-  if ((f.role !== 'sword' && f.role !== 'spear' && f.role !== 'archer') || !f.moving || f.action || f.stun || f.down || f.dead || f.thrown || f.z) return false
+  if ((f.role !== 'sword' && f.role !== 'spear' && f.role !== 'archer' && f.role !== 'brute') || !f.moving || f.action || f.stun || f.down || f.dead || f.thrown || f.z) return false
   const {cell:[w,h],pivot:[x,y],columns,scale,cycleTicks,sourceFrames} = infantryWalk[f.role]
   const key = Math.floor((Math.max(0, f.motion - 1) % cycleTicks) * sourceFrames.length / cycleTicks)
   const frame = f.role === 'archer' && f.backstep ? sourceFrames.length - 1 - key : key

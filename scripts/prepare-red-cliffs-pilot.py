@@ -61,7 +61,12 @@ ARCHER_WALK_KEYS = ((30, 374, 372), (32, 377, 372), (34, 376, 370), (36, 371, 37
                     (38, 367, 370), (40, 370, 370), (42, 374, 370), (44, 376, 370),
                     (46, 374, 370), (48, 375, 370), (50, 373, 368), (52, 365, 368),
                     (54, 363, 372), (56, 366, 372), (58, 370, 374), (60, 369, 372))
+BRUTE_WALK_KEYS = ((33, 364, 336), (35, 376, 334), (37, 374, 330), (39, 377, 330),
+                   (41, 374, 330), (43, 367, 330), (45, 360, 330), (47, 358, 332),
+                   (49, 361, 334), (51, 374, 334), (53, 375, 336), (55, 372, 336),
+                   (57, 376, 336), (59, 367, 336))
 FILES = {
+    'brute-walk-grok.mp4': '487cb457dcb570c0aa3ce680e39bc5e83e650bcf3c895c8933ba414284814a32',
     'archer-walk-grok.mp4': 'c177581052901154a1204a4945dc72bead29b7d924b30ff19be3844a4bee4dc1',
     'spearman-walk-grok.mp4': '5bf22af04ed21c0429678f5083d3d09dd73f0cb839132a44847b6273ef4089db',
     'soldier-walk-grok-1.mp4': 'ec2d5e58f189c3cf76c5d0c1ea396fca0f0e7e5638d8dc8c5203da23fc568f62',
@@ -492,6 +497,7 @@ def pack(sources, output):
     pack_soldier_walk(sources, output)
     pack_registered_walk(sources, output, 'spearman', SPEARMAN_WALK_KEYS, (340, 382), (174, 374), 7, .403, 42)
     pack_registered_walk(sources, output, 'archer', ARCHER_WALK_KEYS, (216, 348), (107, 337), 8, .403, 40)
+    pack_registered_walk(sources, output, 'brute', BRUTE_WALK_KEYS, (206, 275), (106, 268), 7, .599, 58)
     pack_cast(sources, output)
     pack_thrust(sources, output)
     pack_shot(sources, output)
