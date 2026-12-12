@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Clear-time measurement
+
+- Aligned the clear timer with the issue’s start and finish: first controllable tick to the hit that defeats Yu Jin. Later introductions, crossings, hit-stop, and failed play before a continue count; the opening introduction, pause/menus, and the boss defeat animation do not. Added a focused test through all crossings, continue, the lethal hit, and the results transition.
+- The same input planner now measures 148 s in Arcade, 127 s in Remix 123, and 143 s in Remix 456 (nearest second). Scores, continues, medals, and final combat state are unchanged. The [matched Remix results](artifacts/red-cliffs/clock-comparison.png) show the time changing from 2:00 to 2:07 with the same score and rank. No wave or rank tuning was done; the six-minute human target remains unvalidated.
+- Typecheck, lint, 29 focused tests, 38 standalone Chromium/Firefox checks (19 intentional production skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Yu Jin walk color match
 
 - Graded the walk atlas closer to the darker guard and charge art. Across thirteen stride keys, sampled median cape red fell from 95 to 66 and the median 92nd-percentile body luminance from 133.3 to 105.3. Compared the [matched Command Deck captures](artifacts/red-cliffs/boss-grade-comparison.png) in both facings. Every alpha sample, frame dimension, pivot, and timing stays unchanged. The grade reduces the color jump but does not fix silhouette or prop differences between takes. No new generation was used. A second extraction reproduced all 43 prepared assets byte for byte.

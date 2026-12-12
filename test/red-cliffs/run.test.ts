@@ -126,6 +126,41 @@ describe('combat',()=>{
 })
 
 describe('route and records',()=>{
+  it('times from first control to the winning hit, including subsequent introductions and continues', () => {
+    const r = new Run()
+    const openingIntro = r.intro
+    advance(r, openingIntro)
+    expect(r.stats.ticks).toBe(0)
+    r.step()
+    expect(r.stats.ticks).toBe(1)
+    for (let deck = 1; deck < DECKS.length; deck++) {
+      const before = r.stats.ticks
+      r.go = true; r.hero.x = 904; r.step(); advance(r, TRAVEL_TICKS)
+      expect(r.deckIndex).toBe(deck)
+      const intro = r.intro
+      expect(intro).toBeGreaterThan(0)
+      advance(r, intro)
+      expect(r.stats.ticks).toBe(before + 1 + TRAVEL_TICKS + intro)
+    }
+    const failedAttempt = r.stats.ticks
+    r.status = 'defeat'; r.continue()
+    expect(r.stats.ticks).toBe(failedAttempt)
+    const continuedIntro = r.intro
+    advance(r, continuedIntro)
+    expect(r.stats.ticks).toBe(failedAttempt + continuedIntro)
+    const boss = r.enemies[0]!
+    Object.assign(boss, {hp:1,x:r.hero.x+70,y:r.hero.y,cd:300})
+    r.step(strike); advance(r,MOVES.jab.start-1)
+    expect(boss.hp).toBe(1)
+    const beforeHit = r.stats.ticks
+    r.step()
+    expect(boss.hp).toBe(0)
+    expect(r.status).toBe('playing')
+    expect(r.stats.ticks).toBe(beforeHit + 1)
+    advance(r,120)
+    expect(r.status).toBe('victory')
+    expect(r.stats.ticks).toBe(beforeHit + 1)
+  })
   it('authors 40 opponents and two reproducible different Remix variants per mid-deck',()=>{
     expect(DECKS.flatMap(d=>d.waves).flat().length+2).toBe(40)
     for(let i=1;i<=4;i++) {

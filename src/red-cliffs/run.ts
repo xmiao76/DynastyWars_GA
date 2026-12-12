@@ -373,8 +373,10 @@ export class Run {
     this.events = []
     if (this.status !== 'playing') return
     this.tick++
+    // Time the run from the first controllable tick to the winning hit.
+    // Later introductions and crossings are part of that elapsed time.
+    if ((this.stats.ticks > 0 || this.intro === 0) && !this.enemies.some(f => f.role === 'boss' && f.hp === 0)) this.stats.ticks++
     if (this.intro > 0) { this.intro--; return }
-    this.stats.ticks++
     if (this.travel) {
       if (++this.travel.ticks === TRAVEL_TICKS) {
         const stride = crossingPose(this.travel).motion
