@@ -206,6 +206,21 @@ def pack_soldier_walk(sources, output):
     (output / 'soldier-walk.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
+def grade_yu_jin_walk(sprite):
+    """Match the walk take to the darker guard and charge plates without rekeying it."""
+    rgba = np.array(sprite)
+    rgb = rgba[:, :, :3].astype(np.float32)
+    red, green, blue = rgb.transpose(2, 0, 1)
+    # Favor the crimson cloth over bronze and skin with a soft color mask.
+    cloth = np.clip((red - green - 15) / 25, 0, 1) * np.clip((1.6 * blue + 8 - green) / 17, 0, 1)
+    rgb *= np.array([.80, .81, .82], dtype=np.float32)
+    rgb[:, :, 0] *= 1 - .18 * cloth
+    rgb[:, :, 1] += 5 * cloth
+    rgb[:, :, 2] += 3 * cloth
+    rgba[:, :, :3] = np.rint(np.clip(rgb, 0, 255)).astype(np.uint8)
+    return Image.fromarray(rgba)
+
+
 def pack_registered_walk(sources, output, role, keys, cell, pivot, columns, scale, ticks):
     asset = f'{role}-walk'
     name = f'{asset}-grok.mp4'
@@ -224,7 +239,10 @@ def pack_registered_walk(sources, output, role, keys, cell, pivot, columns, scal
             if not bounds or not (left + 3 <= bounds[0] and top + 3 <= bounds[1] and
                                   bounds[2] <= left + w - 3 and bounds[3] <= top + h - 3):
                 raise ValueError(f'{asset} frame {frame} clips or cannot be registered: {bounds}')
-            sheet.paste(keyed.crop((left, top, left + w, top + h)), (slot % cols * w, slot // cols * h))
+            sprite = keyed.crop((left, top, left + w, top + h))
+            if role == 'yu-jin':
+                sprite = grade_yu_jin_walk(sprite)
+            sheet.paste(sprite, (slot % cols * w, slot // cols * h))
     sheet.save(output / f'{asset}.webp', lossless=True, method=6)
     manifest = {'sourceFrames': [k[0] for k in keys], 'cell': [w, h], 'columns': cols,
                 'pivot': [px, py], 'sourceFps': 24, 'cycleTicks': ticks, 'scale': scale, 'sourceSha256': FILES[name]}

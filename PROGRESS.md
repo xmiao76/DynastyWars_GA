@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Yu Jin walk color match
+
+- Graded the walk atlas closer to the darker guard and charge art. Across thirteen stride keys, sampled median cape red fell from 95 to 66 and the median 92nd-percentile body luminance from 133.3 to 105.3. Compared the [matched Command Deck captures](artifacts/red-cliffs/boss-grade-comparison.png) in both facings. Every alpha sample, frame dimension, pivot, and timing stays unchanged. The grade reduces the color jump but does not fix silhouette or prop differences between takes. No new generation was used. A second extraction reproduced all 43 prepared assets byte for byte.
+- Typecheck, lint, 28 focused tests, 38 standalone Chromium/Firefox browser checks (19 intentional production skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Remix replay verification
 
 - Added a development-browser check that clears Remix seed 123 through regular simulation inputs, verifies the saved best and earned/missed medals, and clears it again through **Retry This Seed**. **New Seed** starts seed 456 and reaches different Burning Deck and Flagship Foredeck formations while preserving the Prow. The [results capture](artifacts/red-cliffs/remix-123-results.png) shows 6,311 points, Rank B, Line Breaker earned, and no continues. Gameplay and rank thresholds did not change; this is not human pacing or browser acceptance.
