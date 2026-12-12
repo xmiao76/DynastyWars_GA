@@ -354,10 +354,22 @@ export function paintBossAction(c: CanvasRenderingContext2D, image: CanvasImageS
 const enemyCadence = { sword: .26, spear: .24, archer: .24, brute: .20, boss: .23 } as const
 
 export function shadow(c: CanvasRenderingContext2D, f: Fighter) {
-  c.globalAlpha = Math.max(.13, 1 - f.z / 110) * Math.max(0, 1 - Math.max(0, f.dead - 48) / 46)
-  oval(c, '#070b10a0', f.x, f.y + 1.5, f.role === 'brute' ? 42 : 33, 8)
-  oval(c, '#090b0ecc', f.x, f.y, 24, 4.3)
-  c.globalAlpha = 1
+  const height = Math.min(1, Math.max(0, f.z / 110))
+  const fade = Math.max(0, 1 - Math.max(0, f.dead - 48) / 46)
+  const radius = f.role === 'brute' ? 43 : 36
+  c.save()
+  // Keep the penumbra on the fighter's ground lane; height only changes its
+  // spread and density. A soft edge leaves the deck grain visible.
+  c.translate(f.x, f.y + 1.5)
+  c.scale(radius + height * 14, 9 + height * 4)
+  c.globalAlpha *= (.94 - height * .70) * fade
+  const softness = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+  softness.addColorStop(0, '#07090cda')
+  softness.addColorStop(.46, '#07090c9e')
+  softness.addColorStop(.74, '#07090c43')
+  softness.addColorStop(1, '#07090c00')
+  oval(c, softness, 0, 0, 1, 1)
+  c.restore()
 }
 
 export function enemyReaction(f: Fighter) {
