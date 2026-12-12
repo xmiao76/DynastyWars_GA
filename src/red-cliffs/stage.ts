@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -221,14 +221,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
         this.drawMast(c, MAST.y - 8 - 320 * (1 - p * p), .1 - .73 * (1 - p))
         c.restore()
       }
-      for (const arrow of run.arrows) {
-        // The simulation tracks the arrow in its ground lane. Draw it at the
-        // bow hand's height and clear the bow on the first painted tick.
-        const x = arrow.x + arrow.dir * Math.max(0, (arrow.life - 76) * 4.5)
-        const y = arrow.y - 103
-        line(c,'#cf7953aa',2,x-arrow.dir*28,y,x,y)
-        line(c,'#ffe7b1',1.4,x-arrow.dir*16,y,x+arrow.dir*7,y)
-      }
+      for (const arrow of run.arrows) paintArrow(c,this.photo('arrow'),arrow)
       if(run.grip) label(c,'J PUMMEL   /   → + J THROW',run.hero.x,run.hero.y+25,'#ffe7b6',12)
       for(const e of this.fx) {
         const t=age-e.time

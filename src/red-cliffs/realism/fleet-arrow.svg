@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="16" viewBox="0 0 96 16">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e9be81"/><stop offset=".55" stop-color="#a47344"/><stop offset="1" stop-color="#4a2c21"/>
+    </linearGradient>
+    <linearGradient id="feather" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#6b5143"/><stop offset=".55" stop-color="#e1c4a5"/><stop offset="1" stop-color="#87614b"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#8f9ca6"/><stop offset=".44" stop-color="#e0d6bd"/><stop offset=".52" stop-color="#7d8790"/><stop offset="1" stop-color="#36444e"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#feather)" stroke="#302321" stroke-width=".75" d="M6 7 2 2l15 1 12 4M6 9l-4 5 15-1 12-4"/>
+  <path fill="none" stroke="#755c4b" stroke-width=".65" d="m7 7-2-3m7 3-3-3m8 3-3-2m-7 4-2 3m7-3-3 3m8-3-3 2"/>
+  <path fill="url(#wood)" d="M2 6.7h80v2.6H2z"/>
+  <path fill="url(#metal)" stroke="#3b4147" stroke-width=".8" d="M77 3.4 95 8 77 12.6l3.1-4.6z"/>
+  <path fill="#f3dfb4" opacity=".82" d="M80 7.45 93 8 80 8.44z"/>
+</svg>

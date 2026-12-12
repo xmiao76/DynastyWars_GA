@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Archer projectile artwork
+
+- Replaced the placeholder streak with an original shaded arrow sprite. The renderer keeps the existing bow-height offset, release tick and collision lane. [Matched Archer Deck captures](artifacts/red-cliffs/arrow-comparison.png) show release and flight. The browser check verifies the actual sprite draw at both ticks, no projectile during aim, and the same 10-HP hit before recovery. The position assertion allows subpixel Canvas rounding; it still fails if the sprite leaves its lane or faces the wrong direction.
+- Typecheck, lint, and 28 focused tests passed. The default browser sweep passed the other 36 cases; the Archer’s strict decimal comparison failed on a 0.000024-pixel transform difference and passed its focused rerun with a subpixel tolerance. Windows WebKit passed all three production shell checks. Legacy vision 5/5, legacy production 18/18, and the standalone build passed. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Ground-contact shadows
 
 - Replaced hard-edged cast ellipses with a soft falloff that keeps deck grain visible. At jump height the shadow spreads and fades without leaving the ground lane; it returns at landing. Reviewed [matched Prow captures](artifacts/red-cliffs/shadow-comparison.png) for ground, apex, and landing. This is a rendering-only change, not a foot-sliding correction.

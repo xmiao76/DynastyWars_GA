@@ -25,6 +25,7 @@ import burningDeckUrl from './realism/burning-deck.webp?url'
 import foredeckUrl from './realism/foredeck.webp?url'
 import commandDeckUrl from './realism/command-deck.webp?url'
 import propsUrl from './realism/fleet-props.webp?url'
+import arrowUrl from './realism/fleet-arrow.svg?no-inline'
 import mastUrl from './realism/fallen-mast.webp?url'
 import heavyUrl from './realism/guan-yu-heavy.webp?url'
 import heavyText from './realism/guan-yu-heavy.json?raw'
@@ -45,7 +46,7 @@ import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
 import { JUMP_SPEED, MOVES, PUMMEL_POSE_TICKS } from './run'
 import { oval } from './scenery'
-import type { Fighter } from './run'
+import type { Arrow, Fighter } from './run'
 
 export const DECK_PLATES = [
   { url: deckUrl, top: 32, rail: 580, bottom: 832, floor: 342 },
@@ -56,7 +57,16 @@ export const DECK_PLATES = [
   { url: commandDeckUrl, top: 0, rail: 603, bottom: 832, floor: 340 },
 ] as const
 export const REALISM_FILES = { atlas: atlasUrl, walk: walkUrl, reach: reachUrl, jump: jumpUrl, sword: soldierUrl, swordSweep: swordSweepUrl, soldierWalk: soldierWalkUrl,
-  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
+  spear: spearUrl, spearWalk: spearWalkUrl, thrust: thrustUrl, archer: archerUrl, archerWalk: archerWalkUrl, shot: shotUrl, brute: bruteUrl, bruteWalk: bruteWalkUrl, crush: crushUrl, boss: bossUrl, bossWalk: bossWalkUrl, charge: chargeUrl, props: propsUrl, arrow: arrowUrl, mast: mastUrl, heavy: heavyUrl, signalFlag: signalFlagUrl, signalPose: signalPoseUrl }
+
+export function paintArrow(c: CanvasRenderingContext2D, image: CanvasImageSource, arrow: Arrow) {
+  // Draw at bow height above the unchanged ground lane. The release offset
+  // clears the bow on the first painted tick and decays during flight.
+  const x = arrow.x + arrow.dir * Math.max(0, (arrow.life - 76) * 4.5)
+  c.save(); c.translate(x, arrow.y - 103); c.scale(arrow.dir, 1)
+  c.drawImage(image, -34, -3.5, 42, 7)
+  c.restore()
+}
 
 const propSlot: Record<PropKind, number> = {crate:0, barrel:1, bun:2, chicken:3}
 export function paintProp(c: CanvasRenderingContext2D, image: CanvasImageSource, kind: PropKind, x: number, y: number, age: number) {
