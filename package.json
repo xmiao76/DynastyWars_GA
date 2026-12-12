@@ -1,0 +1,36 @@
+{
+  "name": "dynasty-wars-ga",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Red Cliffs Ablaze — standalone desktop browser beat ’em up",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "npm run red-cliffs:dev",
+    "build": "npm run red-cliffs:build",
+    "preview": "npm run red-cliffs:preview",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "red-cliffs:dev": "vite --config vite.red-cliffs.config.ts",
+    "red-cliffs:build": "vite build --config vite.red-cliffs.config.ts",
+    "red-cliffs:preview": "vite preview --config vite.red-cliffs.config.ts",
+    "red-cliffs:browser": "playwright test --config playwright.red-cliffs.config.ts",
+    "red-cliffs:prod": "playwright test --config playwright.red-cliffs.config.ts --project=production"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.10.1",
+    "eslint": "10.10.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.0",
+    "vite": "8.3.0",
+    "vitest": "5.0.0"
+  }
+}
