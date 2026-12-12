@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintGrapple, paintHeavy, paintHero, paintInfantryWalk, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, paintArcherShot, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -198,11 +198,11 @@ export function launch(parent: HTMLElement, port: StagePort) {
           return
         }
         const held = run.grip === f
-        if (f.role === 'sword' && !held && (paintSwordSweep(c,this.photo('swordSweep'),f) || paintInfantryWalk(c,this.photo('soldierWalk'),f))) return
-        if (f.role === 'spear' && !held && (paintSpearThrust(c,this.photo('thrust'),f) || paintInfantryWalk(c,this.photo('spearWalk'),f))) return
-        if (f.role === 'archer' && !held && (paintArcherShot(c,this.photo('shot'),f) || paintInfantryWalk(c,this.photo('archerWalk'),f))) return
-        if (f.role === 'brute' && (paintBruteCrush(c,this.photo('crush'),f) || paintInfantryWalk(c,this.photo('bruteWalk'),f))) return
-        if (f.role === 'boss' && (paintBossAction(c,this.photo('charge'),f) || paintBossSignal(c,this.photo('signalPose'),this.photo('signalFlag'),f,run.age))) return
+        if (f.role === 'sword' && !held && (paintSwordSweep(c,this.photo('swordSweep'),f) || paintEnemyWalk(c,this.photo('soldierWalk'),f))) return
+        if (f.role === 'spear' && !held && (paintSpearThrust(c,this.photo('thrust'),f) || paintEnemyWalk(c,this.photo('spearWalk'),f))) return
+        if (f.role === 'archer' && !held && (paintArcherShot(c,this.photo('shot'),f) || paintEnemyWalk(c,this.photo('archerWalk'),f))) return
+        if (f.role === 'brute' && (paintBruteCrush(c,this.photo('crush'),f) || paintEnemyWalk(c,this.photo('bruteWalk'),f))) return
+        if (f.role === 'boss' && (paintBossAction(c,this.photo('charge'),f) || paintBossSignal(c,this.photo('signalPose'),this.photo('signalFlag'),f,run.age) || paintEnemyWalk(c,this.photo('bossWalk'),f))) return
         paintEnemy(c,this.photo(f.role),f,f.role,held ? run.hero : undefined)
       } })),
         ...run.props.filter(p=>!p.gone).map(p=>({y:p.y,paint:()=>paintProp(c,this.photo('props'),p.kind,p.x,p.y,age)}))].sort((a,b)=>a.y-b.y)

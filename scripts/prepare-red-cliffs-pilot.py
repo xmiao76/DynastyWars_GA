@@ -65,7 +65,11 @@ BRUTE_WALK_KEYS = ((33, 364, 336), (35, 376, 334), (37, 374, 330), (39, 377, 330
                    (41, 374, 330), (43, 367, 330), (45, 360, 330), (47, 358, 332),
                    (49, 361, 334), (51, 374, 334), (53, 375, 336), (55, 372, 336),
                    (57, 376, 336), (59, 367, 336))
+YU_JIN_WALK_KEYS = ((40, 361, 368), (42, 364, 368), (44, 359, 370), (46, 357, 374),
+                    (48, 360, 376), (50, 361, 376), (52, 360, 376), (54, 369, 376),
+                    (56, 373, 376), (58, 367, 376), (60, 369, 376), (62, 371, 374), (64, 369, 374))
 FILES = {
+    'yu-jin-walk-grok.mp4': '64d6e24e726a7881fd0b161c28ba8dd13a3e3ae4ab62ed000e3ed3ea4c28cd20',
     'brute-walk-grok.mp4': '487cb457dcb570c0aa3ce680e39bc5e83e650bcf3c895c8933ba414284814a32',
     'archer-walk-grok.mp4': 'c177581052901154a1204a4945dc72bead29b7d924b30ff19be3844a4bee4dc1',
     'spearman-walk-grok.mp4': '5bf22af04ed21c0429678f5083d3d09dd73f0cb839132a44847b6273ef4089db',
@@ -498,6 +502,7 @@ def pack(sources, output):
     pack_registered_walk(sources, output, 'spearman', SPEARMAN_WALK_KEYS, (340, 382), (174, 374), 7, .403, 42)
     pack_registered_walk(sources, output, 'archer', ARCHER_WALK_KEYS, (216, 348), (107, 337), 8, .403, 40)
     pack_registered_walk(sources, output, 'brute', BRUTE_WALK_KEYS, (206, 275), (106, 268), 7, .599, 58)
+    pack_registered_walk(sources, output, 'yu-jin', YU_JIN_WALK_KEYS, (244, 368), (110, 360), 7, .438, 38)
     pack_cast(sources, output)
     pack_thrust(sources, output)
     pack_shot(sources, output)
