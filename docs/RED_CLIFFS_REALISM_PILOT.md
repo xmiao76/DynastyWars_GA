@@ -179,6 +179,7 @@ The script verifies hashes and uses FFmpeg, Pillow and NumPy for full decode, bl
 | Yu Jin sabre, backhand, volley, leap and guard | Distinct windup, contact and recovery sequences assembled from registered charge-atlas poses. Bespoke clips are still owed. [Matched Command Deck captures](../artifacts/red-cliffs/boss-tells-comparison.png). |
 | Yu Jin reinforcement signal | A raised-arm charge key with the sabre masked out and a separately keyed crimson pennant registered to the gauntlet. The cue never replaces a committed attack pose. |
 | Yu Jin walk | Thirteen registered video keys for the stride and cape swing. Both the flag and committed attacks take precedence. |
+| Delayed enemy entrances | Existing walk keys fade in and approach the authored spawn during the final 23 ticks of the entry delay. This is render-only: positions, activation, and hit eligibility use the original simulation. |
 | Enemy reactions | Neutral cutouts with pose transforms. Dedicated motion remains open. |
 | Archer projectile | Original hand-drawn SVG with a shaded shaft, fletching and metal tip. Draws at bow height on the existing projectile lane and mirrors with its travel direction; it does not change projectile damage or timing. |
 | Cast shadows | Soft floor shadows stay in each fighter’s ground lane, broaden and lighten with airborne height, and return on landing. This does not correct foot sliding. |

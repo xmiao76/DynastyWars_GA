@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Visible enemy entrances
+
+- Added a short walk-in and fade during the final ticks of staggered enemy entry. The visible sprite approaches the authored spawn while the simulation keeps the enemy inactive and untargetable. The Prow test strikes through the incoming silhouette, observes the soldier remain at 43 HP during the delay, then confirms the same jab deals 17 HP on the original activation tick. Reviewed the [matched Prow captures](artifacts/red-cliffs/entrance-comparison.png).
+- Typecheck, lint, 29 focused tests, 39 standalone Chromium/Firefox checks (20 intentional production skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. Automated route times and scores are unchanged. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Clear-time measurement
 
 - Aligned the clear timer with the issue’s start and finish: first controllable tick to the hit that defeats Yu Jin. Later introductions, crossings, hit-stop, and failed play before a continue count; the opening introduction, pause/menus, and the boss defeat animation do not. Added a focused test through all crossings, continue, the lethal hit, and the results transition.

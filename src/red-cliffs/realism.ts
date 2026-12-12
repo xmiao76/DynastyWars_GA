@@ -213,6 +213,19 @@ export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSour
   return true
 }
 
+const ENTRANCE_TICKS = 24
+
+/** Presentation only: the fighter waits at its authored spawn until entry reaches zero. */
+export function entrancePose(f: Fighter) {
+  if (f.role === 'hero' || f.entry <= 0 || f.entry >= ENTRANCE_TICKS) return undefined
+  const progress = 1 - f.entry / ENTRANCE_TICKS
+  const face = f.x < WIDTH / 2 ? 1 : -1
+  return {
+    opacity: progress * progress * (3 - 2 * progress),
+    figure: { ...f, x:f.x - face * f.entry * 1.65, face, moving:true, motion:ENTRANCE_TICKS - f.entry },
+  }
+}
+
 export function paintEnemyWalk(c: CanvasRenderingContext2D, image: CanvasImageSource, f: Fighter) {
   if (f.role === 'hero' || !f.moving || f.action || f.stun || f.down || f.dead || f.thrown || f.z) return false
   const {cell:[w,h],pivot:[x,y],columns,scale,cycleTicks,sourceFrames} = enemyWalk[f.role]

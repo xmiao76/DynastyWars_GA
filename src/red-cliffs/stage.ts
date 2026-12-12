@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { chooseDeck, crossingPose, DECKS, HEIGHT, TRAVEL_OVERLAP, TRAVEL_SPAN, TRAVEL_TICKS, WIDTH } from './fleet'
-import { DECK_PLATES, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
+import { DECK_PLATES, entrancePose, paintArcherShot, paintArrow, paintBossAction, paintBossSignal, paintBruteCrush, paintDeck, paintEnemy, paintEnemyWalk, paintGrapple, paintHeavy, paintHero, paintJump, paintProp, paintSpearThrust, paintSwordSweep, REALISM_FILES, shadow } from './realism'
 import { FIRE, MAST, MOVES } from './run'
 import type { Event, Run } from './run'
 import { flame, line, oval, path, random, TAU } from './scenery'
@@ -11,6 +11,7 @@ export type StagePort = {
 }
 type Particle = { x: number; y: number; d: number; s: number }
 type FX = Event & { time: number }
+const walkArt = { sword:'soldierWalk', spear:'spearWalk', archer:'archerWalk', brute:'bruteWalk', boss:'bossWalk' } as const
 export function launch(parent: HTMLElement, port: StagePort) {
   class FleetScene extends Phaser.Scene {
     private texture!: Phaser.Textures.CanvasTexture
@@ -188,9 +189,24 @@ export function launch(parent: HTMLElement, port: StagePort) {
         const tell = a.name==='double'&&a.second?'SECOND PASS':a.name==='shot'?'AIM':a.name==='guard'?'GUARD BURST':a.name==='volley'?'ARROW VOLLEY':a.name==='leap'?'LEAPING CLEAVE':a.name==='sabre'?'SABRE':a.name==='backhand'?'BACKHAND':'!'
         label(c,tell,Math.max(76,Math.min(WIDTH-76,f.x)),f.y-f.z-166,color,12)
       }
-      const actors = [run.hero,...run.enemies].filter(f=>!f.entry&&f.dead<94).sort((a,b)=>a.y-b.y || a.id-b.id)
-      for (const f of actors) shadow(c,f)
+      const actors = [run.hero,...run.enemies].filter(f=>f.dead<94).sort((a,b)=>a.y-b.y || a.id-b.id)
+      const arriving = new Map(actors.filter(f=>f.entry>0).map(f=>[f,entrancePose(f)]))
+      for (const f of actors) {
+        if (!f.entry) shadow(c,f)
+        else {
+          const entry = arriving.get(f)
+          if (!entry) continue
+          c.save(); c.globalAlpha *= entry.opacity; shadow(c,entry.figure); c.restore()
+        }
+      }
       const items = [...actors.map(f=>({ y:f.y, paint:()=>{
+        if (f.entry) {
+          const entry = arriving.get(f)
+          if (!entry || f.role === 'hero') return
+          c.save(); c.globalAlpha *= entry.opacity
+          paintEnemyWalk(c,this.photo(walkArt[f.role]),entry.figure)
+          c.restore(); return
+        }
         if (f.role === 'hero') {
           if (!paintGrapple(c,this.photo('reach'),f,run.grip) && !paintHeavy(c,this.photo('heavy'),f) && !paintJump(c,this.photo('jump'),f)) {
             paintHero(c,this.photo('atlas'),this.photo('walk'),f)
