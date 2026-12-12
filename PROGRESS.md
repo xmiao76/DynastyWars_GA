@@ -4,6 +4,12 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-12 — Issue #1: Grapple contact alignment
+
+- Registered Guan Yu’s palm to the victim’s collar during the hold, pummel, and release tick, instead of estimating a different target for each sprite. The rendered victim tilts more gently at launch before rotating into the existing landing. The palm disengages after release; it does not chase the airborne figure. No grab range, damage, hit-stop, launch trajectory, or landing timing changed.
+- The mirrored Prow test measures the two rendered contact markers within one logical pixel on all three poses. It also verifies the original 13-HP pummel, launch velocity and lift, return to guard, and landing. Reviewed the [matched Prow captures](artifacts/red-cliffs/grip-anchor-comparison.png) against `d490cef`. This improves the existing cutouts; it does not supply a dedicated paired clip or full rig. Spearman, Archer, and opposite-direction throws were not visually reviewed in this pass.
+- Typecheck, lint, 30 focused tests, 42 Chromium/Firefox checks (23 intentional development-only skips), legacy vision 5/5, legacy production 18/18, and the standalone build passed. Automated clear times and scores were unchanged. No push or deployment.
+
 ### 2026-12-12 — Issue #1: Guan Yu rising slash
 
 - The Muse rising-slash request `muse-mxk6u729-d47p8a` timed out after submission without a confirmed file. It was not resubmitted. Grok returned `personal-team-blocked:spending-limit`. The new atlas instead extracts the low-to-high return already present in the original heavy-finisher video, with the same scale and ground origin. No new provider output was used.

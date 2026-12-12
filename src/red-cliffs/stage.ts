@@ -187,6 +187,8 @@ export function launch(parent: HTMLElement, port: StagePort) {
         label(c,tell,Math.max(76,Math.min(WIDTH-76,f.x)),f.y-f.z-166,color,12)
       }
       const actors = [run.hero,...run.enemies].filter(f=>f.dead<94).sort((a,b)=>a.y-b.y || a.id-b.id)
+      const launch = run.hero.action?.release
+      const launched = launch && run.enemies.find(f=>f.id===launch.victimId)
       const arriving = new Map(actors.filter(f=>f.entry>0).map(f=>[f,entrancePose(f)]))
       for (const f of actors) {
         if (!f.entry) shadow(c,f)
@@ -205,7 +207,7 @@ export function launch(parent: HTMLElement, port: StagePort) {
           c.restore(); return
         }
         if (f.role === 'hero') {
-          if (!paintGrapple(c,this.photo('reach'),f,run.grip) && !paintHeavy(c,this.photo('heavy'),f) && !paintRise(c,this.photo('rise'),f) && !paintJump(c,this.photo('jump'),f)) {
+          if (!paintGrapple(c,this.photo('reach'),f,run.grip,launched) && !paintHeavy(c,this.photo('heavy'),f) && !paintRise(c,this.photo('rise'),f) && !paintJump(c,this.photo('jump'),f)) {
             paintHero(c,this.photo('atlas'),this.photo('walk'),f)
           }
           return

@@ -47,7 +47,7 @@ import signalPoseUrl from './realism/yu-jin-signal.webp?url'
 import { WIDTH, HEIGHT } from './fleet'
 import type { PropKind } from './fleet'
 import atlasText from './realism/guan-yu-jab.json?raw'
-import { JUMP_SPEED, MOVES, PUMMEL_POSE_TICKS } from './run'
+import { JUMP_SPEED, MOVES, PUMMEL_POSE_TICKS, THROW_LIFT, THROW_SPEED_Y } from './run'
 import { oval } from './scenery'
 import type { Arrow, Fighter } from './run'
 
@@ -227,22 +227,51 @@ export function paintJump(c: CanvasRenderingContext2D, image: CanvasImageSource,
   return true
 }
 
-// Source hand/foot registration: palm (231, 104), stance origin (155, 400).
+// Collar markers on the three grabbable roles, in their source-image coordinates.
+const collar = { sword: [118, 92, 274, 410], spear: [156, 86, 285, 380], archer: [106, 78, 183, 377] } as const
 const reachScale = .366
-const reachHandY = (104 - 400) * reachScale
-export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSource, hero: Fighter, victim?: Fighter) {
-  const release = hero.action?.release ? hero.action.t - MOVES.heavy.start - MOVES.heavy.active : undefined
+const handX = (231 - 155) * reachScale
+const handY = (104 - 400) * reachScale
+const holdShape = (victim: Fighter) => {
+  const pulse = ((victim.pummelPose ?? 0) / PUMMEL_POSE_TICKS) ** 2
+  return { skew: .055 + .10 * pulse, height: 1 - .05 * pulse }
+}
+const airborneTilt = (vz: number) => .19 + Math.min(1.28, Math.max(0, THROW_SPEED_Y - vz) * .23)
+function throwPivot(h: number, angle: number, z: number) {
+  return { hip: -h * .44, settle: h * .30 * Math.sin(Math.abs(angle)) * Math.max(0, 1 - z / 32) }
+}
+
+function gripJoint(victim: Fighter, face: number, launch?: {x: number; y: number}) {
+  if (victim.role !== 'sword' && victim.role !== 'spear' && victim.role !== 'archer') return undefined
+  const [left, top, w, h] = enemyRect[victim.role]
+  const [sx, sy, sw, sh] = collar[victim.role]
+  const x = left + w * sx / sw, y = top + h * sy / sh
+  if (launch) {
+    const angle = airborneTilt(THROW_SPEED_Y)
+    const { hip, settle } = throwPivot(h, angle, THROW_LIFT)
+    return { x: launch.x - face * (x * Math.cos(angle) - (y - hip) * Math.sin(angle)),
+      y: launch.y - THROW_LIFT + hip + settle + x * Math.sin(angle) + (y - hip) * Math.cos(angle) }
+  }
+  const { skew, height } = holdShape(victim)
+  return { x: victim.x - face * (x + y * skew), y: victim.y - victim.z + y * height }
+}
+
+export function paintGrapple(c: CanvasRenderingContext2D, image: CanvasImageSource, hero: Fighter, victim?: Fighter, launched?: Fighter) {
+  const launch = hero.action?.release
+  const release = launch ? hero.action!.t - MOVES.heavy.start - MOVES.heavy.active : undefined
   const pulse = (hero.pummelPose ?? 0) / PUMMEL_POSE_TICKS
   const pummel = pulse > 0 && (victim || (!hero.moving && !hero.z && !hero.action))
   if ((!victim && !pummel && (release === undefined || release >= 13)) || hero.dead || hero.down || hero.stun) return false
-  // Move the held fighter's collar and the open palm together; neither
-  // character's ground position nor the collision volumes move.
-  const push = pummel ? pulse * pulse : 0
-  const follow = release === undefined ? 0 : Math.max(0, 1 - release / 13)
-  const target = victim ? (victim.x - hero.x) * hero.face + 6 + 12 * push : 32 + 12 * push + 14 * follow
-  const lean = (target - (231 - 155) * reachScale) / reachHandY
-  c.save(); c.translate(hero.x, hero.y - hero.z); c.scale(hero.face, 1)
-  c.transform(1, 0, lean, 1 - .032 * push, 0, 0)
+  const joint = victim ? gripJoint(victim, hero.face) : launch && launched ? gripJoint(launched, hero.face, launch) : undefined
+  // At launch the palm meets the same painted collar. Once detached, the hand
+  // follows through toward guard rather than tracking the moving victim.
+  const face = launch ? Math.sign(launch.x - hero.x) || hero.face : hero.face
+  const follow = release === undefined ? 1 : Math.max(0, 1 - release / 9)
+  const fromY = hero.y - hero.z
+  const targetX = joint ? handX + ((joint.x - hero.x) * face - handX) * follow : handX + 12 * pulse * pulse
+  const targetY = joint ? handY + (joint.y - fromY - handY) * follow : handY
+  c.save(); c.translate(hero.x, fromY); c.scale(face, 1)
+  c.transform(1, 0, (targetX - handX) / handY, targetY / handY, 0, 0)
   c.drawImage(image, -155 * reachScale, -400 * reachScale, 410 * reachScale, 408 * reachScale)
   c.restore()
   return true
@@ -444,7 +473,7 @@ export function shadow(c: CanvasRenderingContext2D, f: Fighter) {
 }
 
 export function enemyReaction(f: Fighter) {
-  if (f.thrown) return { face: -f.thrown.dir, angle: .48 + Math.min(.99, Math.max(0, 5.7 - f.vz) * .18) }
+  if (f.thrown) return { face: -f.thrown.dir, angle: airborneTilt(f.vz) }
   if (f.throwFacing && (f.down || f.dead)) {
     return { face: -f.throwFacing, angle: 1.47 * (f.dead ? 1 : Math.min(1, f.down / 10)) }
   }
@@ -466,12 +495,11 @@ export function paintEnemy(c: CanvasRenderingContext2D, image: CanvasImageSource
   c.save(); c.translate(f.x, f.y - f.z - Math.abs(walk) * 2.1); c.scale(holder ? -holder.face : face, 1)
   if (angle) {
     // Rotate about the hips so a falling sprite does not pivot on its boots.
-    const pivot = f.thrown || f.throwFacing ? -h * .44 : 0
-    const settle = pivot ? h * .30 * Math.sin(Math.abs(angle)) * Math.max(0, 1 - f.z / 32) : -12
-    c.translate(0, pivot + settle); c.rotate(angle); c.translate(0, -pivot)
+    const { hip, settle } = f.thrown || f.throwFacing ? throwPivot(h, angle, f.z) : { hip: 0, settle: -12 }
+    c.translate(0, hip + settle); c.rotate(angle); c.translate(0, -hip)
   } else if (holder) {
-    const pulse = ((f.pummelPose ?? 0) / PUMMEL_POSE_TICKS) ** 2
-    c.transform(1, 0, .055 + 12 * pulse / (h * .78), 1, 0, 0)
+    const { skew, height } = holdShape(f)
+    c.transform(1, 0, skew, height, 0, 0)
   } else c.transform(1, 0, lean + (f.stun ? .18 : 0), 1, 0, 0)
   c.globalAlpha = f.dead > 48 ? Math.max(0, (94 - f.dead) / 46) : 1
   c.drawImage(image, x, y, w, h)

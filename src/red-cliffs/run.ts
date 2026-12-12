@@ -25,13 +25,15 @@ const APPROACH_SPEED: Record<Role, number> = { sword: 1.83, spear: 1.76, archer:
 const DASH_SPEED = 7.25
 export const JUMP_SPEED = 10.65
 export const PUMMEL_POSE_TICKS = 11
+export const THROW_LIFT = 18
+export const THROW_SPEED_Y = 5.7
 const JUMP_GRAVITY = .63
 const FALL_GRAVITY = .47
 const DEFAULT: Input = { x: 0, y: 0 }
 const clamp = (n: number, low: number, hi: number) => Math.max(low, Math.min(hi,n))
 const clone = (stats: Stats): Stats => ({ ...stats, medals: { ...stats.medals } })
 export type Event = { kind: 'hit' | 'heavy' | 'windup' | 'heal' | 'hazard' | 'resist' | 'medal' | 'clear' | 'phase' | 'victory'; x: number; y: number; text?: string }
-export type Action = { name: AttackName; t: number; lane: number; x: number; hits: Set<number>; second: boolean; paid: boolean; release?: true }
+export type Action = { name: AttackName; t: number; lane: number; x: number; hits: Set<number>; second: boolean; paid: boolean; release?: { victimId: number; x: number; y: number } }
 export type Fighter = {
   id: number; role: Role | 'hero'; x: number; y: number; z: number; vz: number; vx: number; face: number;
   hp: number; maxHp: number; down: number; inv: number; stun: number; entry: number; dead: number; cd: number;
@@ -279,12 +281,12 @@ export class Run {
       if (press.x || press.y) {
         h.face = Math.sign(press.x) || h.face
         this.hit(victim,24,h.face,0,6,true,true)
-        victim.thrown = { hits: new Set(), dir: h.face }; victim.z = 18; victim.vz = 5.7; victim.vx = h.face * 12
+        victim.thrown = { hits: new Set(), dir: h.face }; victim.z = THROW_LIFT; victim.vz = THROW_SPEED_Y; victim.vx = h.face * 12
         victim.throwFacing = h.face; victim.pummelPose = 0
         this.grip = undefined
         const recovery = this.begin(h,'heavy')
         recovery.t = MOVES.heavy.start + MOVES.heavy.active
-        recovery.release = true
+        recovery.release = { victimId: victim.id, x: victim.x, y: victim.y }
       } else {
         this.hit(victim,13,h.face,0,4,false,true)
         h.pummelPose = victim.pummelPose = PUMMEL_POSE_TICKS
