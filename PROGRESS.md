@@ -4,6 +4,11 @@ Record concrete new work/change evidence at the top. Unchanged waits are quiet: 
 
 ## Entries
 
+### 2026-12-11 — Issue #1: Remix replay verification
+
+- Added a development-browser check that clears Remix seed 123 through regular simulation inputs, verifies the saved best and earned/missed medals, and clears it again through **Retry This Seed**. **New Seed** starts seed 456 and reaches different Burning Deck and Flagship Foredeck formations while preserving the Prow. The [results capture](artifacts/red-cliffs/remix-123-results.png) shows 6,311 points, Rank B, Line Breaker earned, and no continues. Gameplay and rank thresholds did not change; this is not human pacing or browser acceptance.
+- Typecheck, lint, 28 focused tests, and the complete standalone Chromium/Firefox suite passed (38 passed, 19 intentional production skips). This change adds coverage only; no runtime files changed. No push or deployment.
+
 ### 2026-12-11 — Issue #1: Archer projectile artwork
 
 - Replaced the placeholder streak with an original shaded arrow sprite. The renderer keeps the existing bow-height offset, release tick and collision lane. [Matched Archer Deck captures](artifacts/red-cliffs/arrow-comparison.png) show release and flight. The browser check verifies the actual sprite draw at both ticks, no projectile during aim, and the same 10-HP hit before recovery. The position assertion allows subpixel Canvas rounding; it still fails if the sprite leaves its lane or faces the wrong direction.
