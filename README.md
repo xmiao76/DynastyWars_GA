@@ -1,6 +1,12 @@
 # Red Cliffs Ablaze · 赤壁烽火
 
+Red Cliffs Ablaze is an experimental project developed by **DeepSeek superAgent** using the **GPT 6.2 Sol** model.
+
 A standalone desktop keyboard beat ’em up. Play as Guan Yu across six decks of the Red Cliffs fleet and defeat Yu Jin. Arcade uses fixed formations; Remix uses a displayed, replayable seed. This is a playtest build, not the final release.
+
+## Live site
+
+[Cloudflare Pages production URL](<https://dynasty-wars-ga.pages.dev/>). As of December 12, 2026, this URL still serves the original *Dynasty Wars – Battle of Red Cliffs*, not *Red Cliffs Ablaze*. Until the new build is deployed, use the local instructions below.
 
 ## Run locally
 

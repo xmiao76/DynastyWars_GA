@@ -4,6 +4,11 @@ Earlier Dynasty Wars development history remains accessible through the original
 
 ## Entries
 
+### 2026-12-12 — Issue #1: Project attribution and live-site status
+
+- The README credits DeepSeek superAgent and GPT 6.2 Sol. A read-only request to `https://dynasty-wars-ga.pages.dev/` returned HTTP 200 for the original Dynasty Wars page, so the README identifies that URL without claiming Red Cliffs Ablaze is deployed there.
+- This is a documentation-only change. The verified static playtest is ready for owner upload; production deployment and publication of the README remain owner actions.
+
 ### 2026-12-12 — Issue #1: Integrate Red Cliffs into main
 
 - Merged the tested Red Cliffs playtest (`2eefb1f`) with the clean-slate `main` (`ead0315`), retaining both histories and `main`’s requirements. Kept the standalone game, art and tests unchanged; did not restore the deleted legacy game, loop, or deployment infrastructure. Standard npm commands now target Red Cliffs.
